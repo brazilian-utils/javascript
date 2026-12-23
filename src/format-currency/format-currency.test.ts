@@ -67,6 +67,19 @@ describe("formatCurrency", () => {
 		expect(formatCurrency(-1_000_000.01, { symbol: true })).toBe("-R$ 1.000.000,01");
 	});
 
+	it("should drop the sign of an amount that rounds to zero", () => {
+		expect(formatCurrency(-0)).toBe("0,00");
+		expect(formatCurrency(-0.001)).toBe("0,00");
+		expect(formatCurrency(-0.004, { symbol: true })).toBe("R$ 0,00");
+		expect(formatCurrency(-0.4, { precision: 0 })).toBe("0");
+		expect(formatCurrency("-0,00")).toBe("0,00");
+	});
+
+	it("should keep the sign of a negative amount that does not round to zero", () => {
+		expect(formatCurrency(-0.006)).toBe("-0,01");
+		expect(formatCurrency(-0.001, { precision: 3 })).toBe("-0,001");
+	});
+
 	it("should formatCurrency with different precision", () => {
 		expect(formatCurrency(0.01, { precision: 3 })).toBe("0,010");
 		expect(formatCurrency(0.1, { precision: 3 })).toBe("0,100");

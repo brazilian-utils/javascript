@@ -66,6 +66,9 @@ const toNumber = (value: unknown, precision: number): number => {
  * symbol, a null-prototype object or a plain object (`Number({})` is `NaN`); every other
  * value goes through `Number()` the way 2.3.0 did, so `null`, `[]` and `true` still format.
  *
+ * A negative amount that rounds to zero at the requested precision has no sign, so `-0.001`
+ * formats as `"0,00"`, not as `"-0,00"`.
+ *
  * The precision is clamped to `0-20`, the package limit, the bound Node 20 still enforces on
  * `Intl.NumberFormat` (ES2023 raised it to 100, and newer runtimes accept more), and a
  * precision that is not a finite number falls back to 2.
@@ -88,6 +91,7 @@ const toNumber = (value: unknown, precision: number): number => {
  * formatCurrency(1234.56); // "1.234,56"
  * formatCurrency(1234.56, { symbol: true }); // "R$ 1.234,56"
  * formatCurrency(-10.5); // "-10,50"
+ * formatCurrency(-0.001); // "0,00"
  * formatCurrency("1.234,56"); // "1.234,56"
  * formatCurrency("1234"); // "1.234,00"
  * formatCurrency(Number.NaN); // ""
@@ -101,9 +105,11 @@ export const formatCurrency = (value: string | number, options?: FormatCurrencyO
 
 		if (!Number.isFinite(enhancedValue)) return "";
 
-		return getFormatter(Boolean(options?.symbol), precision)
-			.format(enhancedValue)
-			.replaceAll("\u00A0", " ");
+		const formatter = getFormatter(Boolean(options?.symbol), precision);
+		const formatted = formatter.format(enhancedValue);
+		const withoutNegativeZero = /[1-9]/.test(formatted) ? formatted : formatter.format(0);
+
+		return withoutNegativeZero.replaceAll("\u00A0", " ");
 	} catch {
 		return "";
 	}
