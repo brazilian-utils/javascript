@@ -86,6 +86,9 @@ const withAmount = (amount: string): string =>
 		),
 	);
 
+const withCode = (code: string): string =>
+	withCrc(STATIC_BODY.replace("52040000", `52${code.length.toString().padStart(2, "0")}${code}`));
+
 describe("isValidPixPayload", () => {
 	describe("should return true", () => {
 		test("for the static QR Code example in the Bacen 'Manual de Padrões para Iniciação do Pix'", () => {
@@ -369,11 +372,6 @@ describe("isValidPixPayload", () => {
 		});
 
 		test("when the merchant category code is not 4 digits", () => {
-			const withCode = (code: string): string =>
-				withCrc(
-					STATIC_BODY.replace("52040000", `52${code.length.toString().padStart(2, "0")}${code}`),
-				);
-
 			expect(isValidPixPayload(withCode("0000"))).toBe(true);
 			expect(isValidPixPayload(withCode("5812"))).toBe(true);
 			expect(isValidPixPayload(withCode("abcd"))).toBe(false);

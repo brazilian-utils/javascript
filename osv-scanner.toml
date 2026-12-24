@@ -1,11 +1,23 @@
 [[IgnoredVulns]]
-id = "GHSA-jmr9-qjv8-65gv"
-reason = "extract-zip is a development-only transitive dependency of webdriverio (browser tests); no patched release exists and it never runs on user input"
+id = "GHSA-42h4-gpjh-8xhf"
+reason = "domutils is a development-only transitive dependency of webdriverio (through cheerio, for getHTML(), which the browser tests never call); the fix is only in domutils 4, which the latest cheerio does not support, and it never runs on user input"
 
 [[IgnoredVulns]]
-id = "GHSA-7pqw-9j4j-h8q3"
-reason = "extract-zip is a development-only transitive dependency of webdriverio (browser tests); no patched release exists and it never runs on user input"
+id = "GHSA-67qx-9g9r-35qr"
+reason = "domutils is a development-only transitive dependency of webdriverio (through cheerio, for getHTML(), which the browser tests never call); the fix is only in domutils 4, which the latest cheerio does not support, and it never runs on user input"
 
 [[IgnoredVulns]]
-id = "GHSA-hp3w-g68c-fv3c"
-reason = "sprintf-js is a development-only transitive dependency of @microsoft/api-extractor (through argparse); no patched release exists and it only formats the tool's own messages, never user input"
+id = "GHSA-5pwf-qwq7-cwxj"
+reason = "domutils is a development-only transitive dependency of webdriverio (through cheerio, for getHTML(), which the browser tests never call); the fix is only in domutils 4, which the latest cheerio does not support, and it never runs on user input"
+
+[[IgnoredVulns]]
+id = "GHSA-f3vc-4w2g-4762"
+reason = "domutils is a development-only transitive dependency of webdriverio (through cheerio, for getHTML(), which the browser tests never call); the fix is only in domutils 4, which the latest cheerio does not support, and it never runs on user input"
+
+[[IgnoredVulns]]
+id = "GHSA-pvqx-4ghw-x6gp"
+reason = "domutils is a development-only transitive dependency of webdriverio (through cheerio, for getHTML(), which the browser tests never call); the fix is only in domutils 4, which the latest cheerio does not support, and it never runs on user input"
+
+[[IgnoredVulns]]
+id = "GHSA-qx47-vpjg-465w"
+reason = "domutils is a development-only transitive dependency of webdriverio (through cheerio, for getHTML(), which the browser tests never call); the fix is only in domutils 4, which the latest cheerio does not support, and it never runs on user input"

@@ -1,10 +1,11 @@
-import { type bench as vitestBench, type expectTypeOf as vitestExpectTypeOf } from "vite-plus/test";
+import { type expectTypeOf as vitestExpectTypeOf } from "vite-plus/test";
 
+import { type Bench } from "./noop";
 import { createTimeZoneSuite } from "./timezones";
 
 type RuntimeModule = {
 	afterEach: (callback: () => void | Promise<void>) => void;
-	bench: typeof vitestBench;
+	bench: Bench;
 	beforeEach: (callback: () => void | Promise<void>) => void;
 	describe: ((name: string, callback: () => void) => void) & {
 		skip: (name: string, callback: () => void) => void;

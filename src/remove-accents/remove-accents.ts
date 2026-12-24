@@ -24,5 +24,5 @@ const COMBINING_MARKS_REGEX = /\p{M}/gu;
 export const removeAccents = (value: string): string => {
 	if (typeof value !== "string") return "";
 
-	return value.normalize("NFD").replace(COMBINING_MARKS_REGEX, "");
+	return value.normalize("NFD").replaceAll(COMBINING_MARKS_REGEX, "");
 };

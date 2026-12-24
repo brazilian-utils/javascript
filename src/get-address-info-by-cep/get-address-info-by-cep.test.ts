@@ -218,21 +218,21 @@ describe("getAddressInfoByCep", () => {
 			vi.restoreAllMocks();
 		});
 
+		const hangUntilAborted = (): void => {
+			fetchMock.mockImplementation(
+				(_input: FetchInput, init?: RequestInit) =>
+					new Promise((_resolve, reject) => {
+						init?.signal?.addEventListener("abort", () => {
+							reject(new Error("aborted", { cause: init.signal?.reason }));
+						});
+					}),
+			);
+		};
+
+		const requestSignal = (index: number): AbortSignal | null | undefined =>
+			(fetchMock.mock.calls[index]?.[1] as RequestInit | undefined)?.signal;
+
 		describe("cancellation", () => {
-			const hangUntilAborted = (): void => {
-				fetchMock.mockImplementation(
-					(_input: FetchInput, init?: RequestInit) =>
-						new Promise((_resolve, reject) => {
-							init?.signal?.addEventListener("abort", () => {
-								reject(new Error("aborted", { cause: init.signal?.reason }));
-							});
-						}),
-				);
-			};
-
-			const requestSignal = (index: number): AbortSignal | null | undefined =>
-				(fetchMock.mock.calls[index]?.[1] as RequestInit | undefined)?.signal;
-
 			it("should hand every request of every provider a signal", async () => {
 				await getAddressInfoByCep(VALID_CEP, { providers: ["viacep", "widenet", "brasilapi"] });
 
