@@ -107,9 +107,15 @@ itself:
   read from a file kept in the repository, `scripts/data/cbo2002-ocupacao.csv`: the MTE serves
   its current release only after a reCAPTCHA, so a new release is downloaded by hand from
   https://cbo.mte.gov.br/cbosite/pages/downloads.jsf ("Estrutura CBO (CSV)"), reviewed, copied
-  over that file and its digest put in `CBO_CSV_SHA256` of `scripts/cbo.ts`. When a run changes a file, the workflow opens a pull request whose description, written
-  by `scripts/data-summary.ts`, lists per table how many entries were added and removed, with a
-  sample of each. Never edit these files by hand.
+  over that file and its digest put in `CBO_CSV_SHA256` of `scripts/cbo.ts`. The workflow rebuilds
+  on a few runners at once and keeps what any of them got, since the official sites refuse some of
+  their addresses; a table no runner got fails the run without holding back the others. The
+  CONFAZ, the source of the CFOP and of the CEST (`cest.ts`), refuses all of them and the DATASUS
+  most of them, so the CEST, the CFOP and the CID-10 are only warned about: run `npm run
+  build:data -- cest cfop cid10` from a network in Brazil to refresh them. When a run changes a
+  file, the workflow opens a pull request whose description, written by `scripts/data-summary.ts`,
+  lists per table how many entries were added and removed, with a sample of each. Never edit these
+  files by hand.
 - **Maintained by hand**, because the source is a law or a regulation with no machine-readable
   form: area codes and their states (Anatel, `area-codes.ts`), service phone prefixes (Anatel,
   `service-phone.ts`), national and state holidays (`holidays.ts`), the órgãos and tribunals of the

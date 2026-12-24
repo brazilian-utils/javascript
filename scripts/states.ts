@@ -4,6 +4,7 @@ import { writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 
 import { fetchWithRetry } from "../src/_internals/fetch-with-retry/fetch-with-retry.ts";
+import { runAsEntryPoint } from "./lookup-table.ts";
 
 const scriptsDirectory = import.meta.dirname;
 
@@ -124,7 +125,4 @@ export const STATE_CODES: readonly StateCode[] = ${JSON.stringify(states.map((st
 	);
 };
 
-await main().catch((error) => {
-	console.error(error instanceof Error ? error.message : error);
-	process.exit(1);
-});
+await runAsEntryPoint(import.meta.filename, main);

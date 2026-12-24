@@ -1,10 +1,16 @@
 #!/usr/bin/env node
 
+import { readFile } from "node:fs/promises";
+import { resolve } from "node:path";
+import { getCACertificates, setDefaultCACertificates } from "node:tls";
+
 import { fetchWithRetry } from "../src/_internals/fetch-with-retry/fetch-with-retry.ts";
 import { decodeXml } from "./decode-xml.ts";
 import { runAsEntryPoint, writeGeneratedFiles } from "./lookup-table.ts";
 import { readXlsxSheets } from "./read-xlsx-sheet.ts";
 import { serializeRecord } from "./serialize-record.ts";
+
+const PORTAL_ROOT_PATH = resolve(import.meta.dirname, "data", "isrg-root-yr-by-x1.pem");
 
 const PORTAL = "https://www.nfe.fazenda.gov.br/portal/";
 
@@ -329,7 +335,25 @@ export const CLASS_TRIB_TABLE: Record<string, readonly [string, string]> = ${ser
 	};
 };
 
+/**
+ * Trusts the certificate the portal's chain ends at, for this process only. The portal's
+ * certificate is issued under the Let's Encrypt "ISRG Root YR", which Node.js and the CI runners do
+ * not ship yet, and the portal does not send the cross-signed copy that links it to the "ISRG Root
+ * X1" they do trust, so every request failed with `UNABLE_TO_GET_ISSUER_CERT_LOCALLY`. That copy is
+ * kept in the repository; it can be deleted once the Node.js of `.nvmrc` bundles the root.
+ *
+ * @see Official: https://letsencrypt.org/certificates/
+ * "ISRG Root YR", certificate cross-signed by ISRG Root X1.
+ */
+const trustPortalRoot = async (): Promise<void> => {
+	const certificate = await readFile(PORTAL_ROOT_PATH, "utf8");
+
+	setDefaultCACertificates([...getCACertificates("default"), certificate]);
+};
+
 const main = async (): Promise<void> => {
+	await trustPortalRoot();
+
 	const table = await fetchLatestListing(TABLES_LISTING, TABLE_TITLE_REGEX);
 	const informe = await fetchLatestListing(INFORMES_LISTING, INFORME_TITLE_REGEX);
 	const response = await fetchWithRetry(table.url, { headers: PORTAL_HEADERS });

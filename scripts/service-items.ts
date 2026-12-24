@@ -1,7 +1,6 @@
 #!/usr/bin/env node
 
 import { fetchWithRetry } from "../src/_internals/fetch-with-retry/fetch-with-retry.ts";
-import { decodeXml } from "./decode-xml.ts";
 import {
 	runAsEntryPoint,
 	serializeCodes,
@@ -16,12 +15,15 @@ const DOCUMENTATION_URL =
 
 /**
  * The ANEXO B is published under a file name that carries its version and date, e.g.
- * `anexo_b-nbs2-lista_servico_nacional-snnfse-v1-01-20260122.xlsx`, so the link is read from the
- * documentation page instead of being pinned here: a new version is picked up by the next run.
- * The `href` is read as the page writes it, so it is decoded and resolved against the page before
- * it is fetched, the way `scripts/ibs-cbs.ts` reads the links of the Portal da NF-e.
+ * `anexo-b-nbs2-lista-servico-nacional-snnfse-v1.01-20260122.xlsx`, so its address is read from the
+ * documentation page instead of being pinned here: a new version is picked up by the next run. The
+ * page carries its content as JSON inside a script, with every slash written as `\u002F`.
  */
-const ANNEX_LINK_REGEX = /href="([^"]*anexo_b-nbs2-lista_servico_nacional[^"]*\.xlsx)"/i;
+const ANNEX_URL_REGEX =
+	/https:\/\/www\.gov\.br\/nfse\/[^"\\\s]*\/(anexo[-_]b-nbs2-lista[-_]servico[-_]nacional[^"\\\s/]*\.xlsx)/gi;
+
+/** What the portal appends to the address of a file to serve it instead of a page about it. */
+const DOWNLOAD_SUFFIX = "/@@download/file";
 
 const SHEET_NAME = "LISTA.SERV.NAC.";
 
@@ -142,20 +144,20 @@ export const SERVICE_ITEM_DESCRIPTIONS = ${serializeTexts(descriptions)};
 const main = async (): Promise<void> => {
 	const pageResponse = await fetchOk(DOCUMENTATION_URL, "NFS-e documentation page");
 	const page = await pageResponse.text();
-	const link = ANNEX_LINK_REGEX.exec(page)?.[1];
+	const annexes = [...page.replaceAll(String.raw`\u002F`, "/").matchAll(ANNEX_URL_REGEX)];
+	// The names differ only in the version and the date, so the last one in order is the newest.
+	const [annex] = annexes.sort(([, nameA = ""], [, nameB = ""]) => nameB.localeCompare(nameA));
 
-	if (link === undefined) throw new Error("the NFS-e documentation page links no ANEXO B");
+	if (annex === undefined) throw new Error("the NFS-e documentation page links no ANEXO B");
 
-	const annex = new URL(decodeXml(link), DOCUMENTATION_URL).href;
-	const workbookResponse = await fetchOk(annex, "NFS-e ANEXO B");
+	const [url, workbookName = ""] = annex;
+	const workbookResponse = await fetchOk(`${url}${DOWNLOAD_SUFFIX}`, "NFS-e ANEXO B");
 	const workbook = await workbookResponse.arrayBuffer();
 	const data = parseSheet(readXlsxSheet(Buffer.from(workbook), SHEET_NAME));
 
 	if (Object.keys(data).length < MINIMUM_SUBITEMS) {
 		throw new Error(`the national service list holds fewer than ${MINIMUM_SUBITEMS} subitems`);
 	}
-
-	const workbookName = link.slice(link.lastIndexOf("/") + 1);
 
 	await writeGeneratedFiles(renderServiceItems(data, workbookName));
 };

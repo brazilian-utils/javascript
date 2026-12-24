@@ -1,5 +1,5 @@
 import { writeFile } from "node:fs/promises";
-import { resolve } from "node:path";
+import { basename, resolve } from "node:path";
 
 /**
  * The two halves a generated lookup table is shipped as: its codes, which a validator bundles on
@@ -151,9 +151,30 @@ export const writeGeneratedFiles = async (files: Record<string, string>): Promis
 	);
 };
 
+/** What a generator exits with when its source times out or drops the connection. */
+export const UNREACHABLE_EXIT_CODE = 75;
+
+const UNREACHABLE_CAUSES = new Set(["UND_ERR_CONNECT_TIMEOUT", "ECONNRESET"]);
+
+/**
+ * Reads the network error `fetch` hides behind its `fetch failed` message.
+ * @param {unknown} error - What a generator failed with.
+ * @returns {{ code: string; message: string } | undefined} The error code and message of its
+ * cause, when it has one.
+ */
+const readCause = (error: unknown): { code: string; message: string } | undefined => {
+	const cause = error instanceof Error ? error.cause : undefined;
+
+	if (!(cause instanceof Error)) return undefined;
+
+	return { code: "code" in cause ? String(cause.code) : cause.name, message: cause.message };
+};
+
 /**
  * Runs a generator's `main` when its script is the one `node` was started with, and not when a
- * module imports the script for its render function; a failure is printed and exits with 1.
+ * module imports the script for its render function; a failure is printed, with the script it comes
+ * from and the network error behind it, and exits with 1, or with `UNREACHABLE_EXIT_CODE` when the
+ * source does not take the connection.
  * @param {string} filename - The `import.meta.filename` of the script.
  * @param {() => Promise<void>} main - What the script does when it is run.
  */
@@ -164,7 +185,12 @@ export const runAsEntryPoint = async (
 	if (process.argv[1] !== filename) return;
 
 	await main().catch((error: unknown) => {
-		console.error(error instanceof Error ? error.message : error);
-		process.exit(1);
+		const cause = readCause(error);
+		const message = error instanceof Error ? error.message : String(error);
+
+		const detail = cause === undefined ? "" : ` (${cause.code}: ${cause.message})`;
+
+		console.error(`${basename(filename)}: ${message}${detail}`);
+		process.exit(UNREACHABLE_CAUSES.has(cause?.code ?? "") ? UNREACHABLE_EXIT_CODE : 1);
 	});
 };
