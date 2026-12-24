@@ -3,13 +3,14 @@ on: {push: {branches: [tmp/dataset-probe]}}
 permissions: {contents: read}
 jobs:
   p:
-    strategy: {fail-fast: false, matrix: {n: [1, 2, 3]}}
+    strategy: {fail-fast: false, matrix: {n: [1, 2]}}
     runs-on: ubuntu-latest
-    timeout-minutes: 6
+    timeout-minutes: 8
     steps:
       - run: |
-          curl -sS -m 60 -A node -o a.zip -w '%{http_code} %{content_type} %{size_download}\n' https://www.anatel.gov.br/dadosabertos/paineis_de_dados/areastarifarias/pgcn.zip || true
-          file a.zip; unzip -l a.zip | sed 's/^/ZIP /' || head -c 300 a.zip
-          for f in $(unzip -Z1 a.zip | tr ' ' '?'); do echo "FILE $f"; unzip -p a.zip "$f" | head -c 700 | iconv -f utf-8 -t utf-8 -c; echo; done
-          curl -sSL -m 60 -A node -o p.html -w '%{http_code} %{size_download} %{url_effective}\n' https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/documentacao-atual || true
-          grep -oiE '<a [^>]*href="[^"]*"[^>]*>[^<]*' p.html | grep -iE 'anexo|xlsx|nbs|zip' | sed 's/^/LINK /'
+          B=https://www.gov.br/nfse/pt-br
+          for u in $B/biblioteca/documentacao-tecnica/documentacao-atual $B/mei-e-demais-empresas/codigos-de-tributacao-nacional-nbs $B/biblioteca/documentacao-tecnica $B/biblioteca/documentacao-tecnica/rtc $B/biblioteca/documentacao-tecnica/rtc-producao-restrita-piloto; do
+            curl -sSL -m 60 -A node -o p.html -w "PAGE %{http_code} %{size_download} %{url_effective}\n" "$u" || true
+            grep -oE 'href="[^"]*"' p.html | grep -iE 'anexo|xls|nbs|\.zip|documentacao|lista' | sort -u | sed 's/^/LINK /' | head -70
+          done
+          curl -sSL -m 40 -A node -o x.xlsx -w "OLD %{http_code} %{content_type} %{size_download}\n" $B/biblioteca/documentacao-tecnica/documentacao-atual/anexo_b-nbs2-lista_servico_nacional-snnfse-v1-01-20260122.xlsx || true
