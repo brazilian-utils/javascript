@@ -9,8 +9,10 @@ jobs:
     steps:
       - run: |
           B=https://www.gov.br/nfse/pt-br
-          for u in $B/biblioteca/documentacao-tecnica/documentacao-atual $B/mei-e-demais-empresas/codigos-de-tributacao-nacional-nbs $B/biblioteca/documentacao-tecnica $B/biblioteca/documentacao-tecnica/rtc $B/biblioteca/documentacao-tecnica/rtc-producao-restrita-piloto; do
+          for u in $B/biblioteca/documentacao-tecnica/documentacao-atual $B/mei-e-demais-empresas/codigos-de-tributacao-nacional-nbs $B/biblioteca/documentacao-tecnica/rtc; do
             curl -sSL -m 60 -A node -o p.html -w "PAGE %{http_code} %{size_download} %{url_effective}\n" "$u" || true
-            grep -oE 'href="[^"]*"' p.html | grep -iE 'anexo|xls|nbs|\.zip|documentacao|lista' | sort -u | sed 's/^/LINK /' | head -70
+            grep -oiE '.{0,120}(xlsx|anexo|planilha|lista.servi).{0,160}' p.html | head -25 | sed 's/^/CTX /'
+            grep -oE '(data-|src|href)[a-z-]*="[^"]*"' p.html | grep -E 'nfse/pt-br/|resolveuid|@@' | sort -u | grep -vE '\.(css|js)|share' | sed 's/^/LINK /' | tail -60
+            python3 -c "import re,html;t=open('p.html',encoding='utf8').read();i=t.find('id=\"content-core\"');print('TEXT',re.sub(r'\s+',' ',html.unescape(re.sub(r'<[^>]+>',' ',t[i:i+90000])))[:2500])"
           done
-          curl -sSL -m 40 -A node -o x.xlsx -w "OLD %{http_code} %{content_type} %{size_download}\n" $B/biblioteca/documentacao-tecnica/documentacao-atual/anexo_b-nbs2-lista_servico_nacional-snnfse-v1-01-20260122.xlsx || true
+          for f in anexo_b-nbs2-lista_servico_nacional-snnfse-v1-01-20260122.xlsx; do for s in "" /@@download/file; do curl -sSL -m 40 -A node -o x -w "OLD %{http_code} %{content_type} %{size_download} %{url_effective}\n" $B/biblioteca/documentacao-tecnica/documentacao-atual/$f$s || true; done; done
