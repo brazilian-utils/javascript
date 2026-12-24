@@ -112,6 +112,10 @@ const main = async (): Promise<void> => {
 		throw new Error(`Siscomex NCM request failed with status ${response.status}`);
 	}
 
+	if (response.url.includes("parada-programada")) {
+		throw new Error("Siscomex is down for its daily maintenance, try again in the morning");
+	}
+
 	const json: unknown = await response.json();
 
 	if (!isNcmResponse(json)) {

@@ -5,20 +5,37 @@
  * generated files.
  *
  * Usage:
- *   node scripts/data.ts [dataset...]
+ *   node scripts/data.ts [--report=<path>] [dataset...]
  *     Rebuild every dataset, or only the named ones (`ncm`, `cbo`, ..., the generator file names
- *     without `.ts`). A generator that fails is named on stderr and makes the script exit with 1.
+ *     without `.ts`). A generator that fails runs once more after `RETRY_DELAY_MS`; one that still
+ *     fails leaves its files untouched, is named on stderr and makes the script exit with 1, after
+ *     the files of the others are written. With `--report`, the outcome of each dataset is also
+ *     written as JSON, for `scripts/data-collect.ts`.
  */
 
 import { spawn } from "node:child_process";
+import { writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
+import { setTimeout as delay } from "node:timers/promises";
+
+import { DATASET_FILES, type DatasetOutcome } from "./dataset-files.ts";
+import { UNREACHABLE_EXIT_CODE } from "./lookup-table.ts";
+
+const REPORT_FLAG = "--report=";
+
+/** How long to wait before the second attempt at the generators that failed. */
+const RETRY_DELAY_MS = 30_000;
+
+/** How long a generator may take: a source that drops the packets otherwise holds it for minutes. */
+const GENERATOR_TIMEOUT_MS = 90_000;
 
 const scriptsDirectory = import.meta.dirname;
 
-const run = (command: string, args: string[]): Promise<number | null> =>
+const run = (command: string, args: string[], timeout?: number): Promise<number | null> =>
 	new Promise((_resolve) => {
 		const child = spawn(command, args, {
 			stdio: "inherit",
+			timeout,
 		});
 
 		child.on("close", (code) => {
@@ -29,56 +46,29 @@ const run = (command: string, args: string[]): Promise<number | null> =>
 		});
 	});
 
-const generators = [
-	"area-codes.ts",
-	"banks.ts",
-	"cbo.ts",
-	"cest.ts",
-	"cfop.ts",
-	"cid10.ts",
-	"cities.ts",
-	"cnae.ts",
-	"ibs-cbs.ts",
-	"isbn.ts",
-	"legal-natures.ts",
-	"nbs.ts",
-	"ncm.ts",
-	"service-items.ts",
-	"states.ts",
-];
+const readOutcome = (code: number | null): DatasetOutcome => {
+	if (code === 0) return "rebuilt";
 
-const generatedFiles = [
-	"./src/_internals/constants/municipality-area-codes.ts",
-	"./src/_internals/constants/bank-codes.ts",
-	"./src/_internals/constants/banks.ts",
-	"./src/_internals/constants/cbo-descriptions.ts",
-	"./src/_internals/constants/cbo.ts",
-	"./src/_internals/constants/cest-descriptions.ts",
-	"./src/_internals/constants/cest.ts",
-	"./src/_internals/constants/cfop-descriptions.ts",
-	"./src/_internals/constants/cfop.ts",
-	"./src/_internals/constants/cid10-descriptions.ts",
-	"./src/_internals/constants/cid10.ts",
-	"./src/_internals/constants/cnae-descriptions.ts",
-	"./src/_internals/constants/cnae.ts",
-	"./src/_internals/constants/class-trib-codes.ts",
-	"./src/_internals/constants/class-trib.ts",
-	"./src/_internals/constants/ibs-cbs.ts",
-	"./src/_internals/constants/isbn-ranges.ts",
-	"./src/_internals/constants/municipality-codes.ts",
-	"./src/_internals/constants/municipality-names.ts",
-	"./src/_internals/constants/nbs-descriptions.ts",
-	"./src/_internals/constants/nbs.ts",
-	"./src/_internals/constants/service-item-descriptions.ts",
-	"./src/_internals/constants/service-items.ts",
-	"./src/_internals/constants/states.ts",
-	"./src/_internals/constants/legal-nature-codes.ts",
-	"./src/is-valid-legal-nature/constants.ts",
-	"./src/is-valid-ncm/constants.ts",
-];
+	return code === UNREACHABLE_EXIT_CODE ? "unreachable" : "failed";
+};
 
-const requested = process.argv.slice(2).map((name) => name.replace(/\.ts$/, ""));
-const known = generators.map((generator) => generator.replace(/\.ts$/, ""));
+const rebuild = async (dataset: string): Promise<[string, DatasetOutcome]> => {
+	const generator = resolve(scriptsDirectory, `${dataset}.ts`);
+	const code = await run("node", [generator], GENERATOR_TIMEOUT_MS);
+
+	if (code === null) {
+		console.error(`${dataset}.ts: stopped after ${GENERATOR_TIMEOUT_MS / 1000}s`);
+	}
+
+	return [dataset, readOutcome(code)];
+};
+
+const args = process.argv.slice(2);
+const report = args.find((arg) => arg.startsWith(REPORT_FLAG))?.slice(REPORT_FLAG.length);
+const requested = args
+	.filter((arg) => !arg.startsWith(REPORT_FLAG))
+	.map((name) => name.replace(/\.ts$/, ""));
+const known = Object.keys(DATASET_FILES);
 const unknown = requested.filter((name) => !known.includes(name));
 
 if (unknown.length > 0) {
@@ -87,19 +77,32 @@ if (unknown.length > 0) {
 }
 
 const selected =
-	requested.length === 0
-		? generators
-		: generators.filter((_, index) => requested.includes(known[index]));
+	requested.length === 0 ? known : known.filter((dataset) => requested.includes(dataset));
+const outcomes = new Map(await Promise.all(selected.map((dataset) => rebuild(dataset))));
+const listMissing = (): string[] =>
+	selected.filter((dataset) => outcomes.get(dataset) !== "rebuilt");
+const pending = listMissing();
 
-const results = await Promise.all(
-	selected.map((generator) => run("node", [resolve(scriptsDirectory, generator)])),
-);
+if (pending.length > 0) {
+	console.error(`Retrying in ${RETRY_DELAY_MS / 1000}s: ${pending.join(", ")}`);
+	await delay(RETRY_DELAY_MS);
 
-const failed = selected.filter((_, index) => results[index] !== 0);
+	const retried = await Promise.all(pending.map((dataset) => rebuild(dataset)));
 
-if (failed.length > 0) {
-	console.error(`Failed to rebuild: ${failed.join(", ")}`);
+	for (const [dataset, outcome] of retried) outcomes.set(dataset, outcome);
 }
+
+const missing = listMissing();
+
+if (missing.length > 0) {
+	console.error(`Failed to rebuild: ${missing.join(", ")}`);
+}
+
+if (report !== undefined) {
+	await writeFile(report, JSON.stringify(Object.fromEntries(outcomes)));
+}
+
+const generatedFiles = Object.values(DATASET_FILES).flat();
 
 // Lint and format before checking the generators, so a failing generator never leaves
 // unformatted files behind in the working tree. `vp fmt` runs last because `vp lint --fix`
@@ -107,7 +110,7 @@ if (failed.length > 0) {
 const lintResult = await run("vp", ["lint", "--fix", ...generatedFiles]);
 const formatResult = await run("vp", ["fmt", "--write", ...generatedFiles]);
 
-if (results.some((result) => result !== 0) || lintResult !== 0 || formatResult !== 0) {
+if (missing.length > 0 || lintResult !== 0 || formatResult !== 0) {
 	process.exit(1);
 }
 
