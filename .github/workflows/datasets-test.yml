@@ -1,16 +1,8 @@
 name: Update datasets
 
 on:
-  schedule:
-    # Every Monday at 09:00 America/Sao_Paulo (12:00 UTC), same day as Dependabot.
-    - cron: "0 12 * * 1"
-  workflow_dispatch:
-    inputs:
-      datasets:
-        description: "Datasets to rebuild, separated by spaces (e.g. `ncm cbo`). Empty rebuilds all of them."
-        required: false
-        default: ""
-        type: string
+  push:
+    branches: [tmp/dataset-diagnosis]
 
 permissions:
   contents: read
@@ -64,8 +56,7 @@ jobs:
     runs-on: ubuntu-latest
     # Only this job pushes the dataset branch and opens the pull request.
     permissions:
-      contents: write
-      pull-requests: write
+      contents: read
     timeout-minutes: 15
 
     steps:
@@ -104,15 +95,8 @@ jobs:
         if: steps.diff.outputs.changed == 'true'
         run: node scripts/data-summary.ts "$RUNNER_TEMP/dataset-summary.md"
 
-      - name: Open pull request
-        if: steps.diff.outputs.changed == 'true'
-        uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1 # v8.1.3
-        with:
-          commit-message: "chore(data): update the embedded datasets"
-          branch: chore/update-datasets
-          base: ${{ github.event.repository.default_branch }}
-          title: "chore(data): update the embedded datasets"
-          body-path: ${{ runner.temp }}/dataset-summary.md
+      - name: Show the changes instead of opening the pull request
+        run: git status --short; git diff --stat; cat "$RUNNER_TEMP/dataset-summary.md" || true
 
       - name: Fail when a dataset was not rebuilt
         if: steps.collect.outputs.missing != ''
