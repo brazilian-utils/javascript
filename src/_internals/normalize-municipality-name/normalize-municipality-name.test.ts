@@ -24,6 +24,12 @@ describe("normalizeMunicipalityName", () => {
 		expect(normalizeMunicipalityName("SaoPaulo")).toBe("SAOPAULO");
 	});
 
+	it("should read every apostrophe variant as the straight one", () => {
+		for (const apostrophe of ["'", "’", "‘", "´", "`"]) {
+			expect(normalizeMunicipalityName(`Olho d${apostrophe}Água`)).toBe("OLHO D'AGUA");
+		}
+	});
+
 	it("should trim the surrounding whitespace", () => {
 		expect(normalizeMunicipalityName("  São Paulo  ")).toBe("SAO PAULO");
 	});

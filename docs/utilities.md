@@ -2009,7 +2009,7 @@ Source: [IBGE Localidades](https://servicodados.ibge.gov.br/api/docs/localidades
 
 Look up the 7-digit IBGE code of a Brazilian municipality by its name and the code of its state. It is the offline, synchronous counterpart of `get_code_by_municipality_name` in the Python library, which queries the IBGE API over the network.
 
-- The name ignores accents, the cedilla and letter case. Runs of whitespace collapse and the surrounding whitespace is trimmed, but a name written without a space the IBGE name has does not match (`'saopaulo'`).
+- The name ignores accents, the cedilla and letter case. Runs of whitespace collapse and the surrounding whitespace is trimmed, but a name written without a space the IBGE name has does not match (`'saopaulo'`). The apostrophe of `d'Oeste` may also be written `’`, `‘`, `´` or `` ` ``.
 - Takes one object, `{ municipalityName, stateCode }` (`GetCodeByMunicipalityNameParams`), with both fields required. The state code ignores letter case and surrounding whitespace, as every util that takes a state does. It is required, since the same name can belong to municipalities of different states (`'Bom Jesus'` exists in PI, RS and other states).
 - Returns the code as a string, or `null` when the state code is not a state or no municipality of that state has that name.
 - Embeds the 5571 municipalities, the same table as `getMunicipalityByCode`. See [Bundle size](getting-started.md#bundle-size) to lazy-load it via `@brazilian-utils/brazilian-utils/get-code-by-municipality-name`.
