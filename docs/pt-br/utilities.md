@@ -3780,6 +3780,7 @@ capitalize("santa bárbara d'oeste"); // Santa Bárbara d'Oeste ("'" inicia uma 
 capitalize("bob's"); // Bob's (uma letra sozinha depois do apóstrofo é o possessivo do inglês)
 capitalize('rua a, 100'); // Rua A, 100 (uma preposição antes de pontuação é um designativo)
 capitalize('fulano comércio me'); // Fulano Comércio ME ("ME" como última palavra é a designação)
+capitalize('fulano comércio ltda-me'); // Fulano Comércio LTDA-ME ("ME" ligado a outra designação)
 capitalize('não-me-toque'); // Não-Me-Toque (em qualquer outro lugar "me" é palavra comum)
 capitalize('(empresa) ltda'); // (Empresa) LTDA
 capitalize('luiz von schmidt'); // Luiz von Schmidt

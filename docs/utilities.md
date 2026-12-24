@@ -3780,6 +3780,7 @@ capitalize("santa bárbara d'oeste"); // Santa Bárbara d'Oeste ("'" starts a ne
 capitalize("bob's"); // Bob's (a single letter after an apostrophe is the English possessive)
 capitalize('rua a, 100'); // Rua A, 100 (a preposition followed by punctuation is a designator)
 capitalize('fulano comércio me'); // Fulano Comércio ME ("ME" as the last word is the designation)
+capitalize('fulano comércio ltda-me'); // Fulano Comércio LTDA-ME ("ME" attached to another designation)
 capitalize('não-me-toque'); // Não-Me-Toque (anywhere else "me" is an ordinary word)
 capitalize('(empresa) ltda'); // (Empresa) LTDA
 capitalize('luiz von schmidt'); // Luiz von Schmidt
