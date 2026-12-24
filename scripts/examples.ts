@@ -227,7 +227,7 @@ function fill(template: string, substitutions: Record<string, string>): string {
 		indent(maskBody, spaces.length),
 	);
 
-	return body.replace(PLACEHOLDER_PATTERN, (match, name: string) => {
+	return body.replaceAll(PLACEHOLDER_PATTERN, (match, name: string) => {
 		const value = substitutions[name];
 
 		if (value === undefined) throw new Error(`No value for ${match}`);

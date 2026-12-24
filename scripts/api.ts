@@ -879,7 +879,9 @@ const latestVersion = async (): Promise<string | null> => {
 		);
 	}
 
-	const parsed: unknown = JSON.parse(result.stdout);
+	const output: unknown = JSON.parse(result.stdout);
+	// npm 12 prints an array where npm 11 prints the bare value.
+	const parsed: unknown = Array.isArray(output) ? output.at(0) : output;
 
 	if (typeof parsed !== "string") {
 		throw new CheckError(`Unexpected \`npm view\` output: ${result.stdout}`);
@@ -890,7 +892,9 @@ const latestVersion = async (): Promise<string | null> => {
 
 const packedFilename = (stdout: string): string => {
 	const parsed: unknown = JSON.parse(stdout);
-	const first: unknown = Array.isArray(parsed) ? parsed.at(0) : undefined;
+	// npm 11 prints an array of packages, npm 12 an object keyed by package name.
+	const first: unknown =
+		typeof parsed === "object" && parsed !== null ? Object.values(parsed).at(0) : undefined;
 
 	if (typeof first === "object" && first !== null && "filename" in first) {
 		return String(first.filename);

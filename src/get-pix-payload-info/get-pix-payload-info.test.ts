@@ -202,6 +202,13 @@ const buildPayloadWithMerchantCity = (merchantCity: string): string => {
 	return withoutCrc + crc16Ccitt(withoutCrc);
 };
 
+const withTxid = (txid: string): string =>
+	buildPayload(MERCHANT_ACCOUNT_INFORMATION, tlv("05", txid));
+
+const withKey = (key: string): string => buildPayload(tlv("00", "br.gov.bcb.pix") + tlv("01", key));
+
+const withUrl = (url: string): string => buildPayload(tlv("00", "br.gov.bcb.pix") + tlv("25", url));
+
 describe("getPixPayloadInfo", () => {
 	test("should read a dynamic payload whose 62-05 is filled, leaving the ignored txid out (§2.7)", () => {
 		const location = tlv("00", "br.gov.bcb.pix") + tlv("25", DYNAMIC_URL);
@@ -316,9 +323,6 @@ describe("getPixPayloadInfo", () => {
 		});
 
 		test("when the txid is not 1 to 25 letters and digits", () => {
-			const withTxid = (txid: string): string =>
-				buildPayload(MERCHANT_ACCOUNT_INFORMATION, tlv("05", txid));
-
 			expect(getPixPayloadInfo(withTxid(A25))?.txid).toBe(A25);
 			expect(getPixPayloadInfo(withTxid(A26))).toBeNull();
 			expect(getPixPayloadInfo(withTxid("Um-Id-Qualquer"))).toBeNull();
@@ -328,9 +332,6 @@ describe("getPixPayloadInfo", () => {
 		});
 
 		test("when the key is not written in the DICT form", () => {
-			const withKey = (key: string): string =>
-				buildPayload(tlv("00", "br.gov.bcb.pix") + tlv("01", key));
-
 			expect(getPixPayloadInfo(withKey("12345678909"))?.key).toBe("12345678909");
 			expect(getPixPayloadInfo(withKey("123.456.789-09"))).toBeNull();
 			expect(getPixPayloadInfo(withKey("11987654321"))).toBeNull();
@@ -341,8 +342,6 @@ describe("getPixPayloadInfo", () => {
 		});
 
 		test("when the PSP location is longer than 77 characters", () => {
-			const withUrl = (url: string): string =>
-				buildPayload(tlv("00", "br.gov.bcb.pix") + tlv("25", url));
 			const url77 = `pix.example.com/${"a".repeat(61)}`;
 
 			expect(url77).toHaveLength(77);

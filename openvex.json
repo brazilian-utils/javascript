@@ -3,71 +3,134 @@
 	"@id": "https://github.com/brazilian-utils/javascript/blob/main/openvex.json",
 	"author": "Hyan Mandian",
 	"role": "Maintainer of @brazilian-utils/brazilian-utils, see MAINTAINERS.md",
-	"timestamp": "2026-10-09T06:30:00Z",
-	"version": 2,
+	"timestamp": "2026-12-24T03:30:00Z",
+	"version": 3,
 	"statements": [
 		{
 			"vulnerability": {
-				"@id": "https://github.com/advisories/GHSA-jmr9-qjv8-65gv",
-				"name": "GHSA-jmr9-qjv8-65gv",
-				"description": "extract-zip unvalidated symlink path traversal"
+				"@id": "https://github.com/advisories/GHSA-42h4-gpjh-8xhf",
+				"name": "GHSA-42h4-gpjh-8xhf",
+				"description": "domutils excessive CPU use in removeSubsets() on deeply nested or wide documents"
 			},
-			"timestamp": "2026-09-18T04:45:00Z",
+			"timestamp": "2026-12-24T03:30:00Z",
 			"products": [
 				{
 					"@id": "pkg:npm/%40brazilian-utils/brazilian-utils",
 					"subcomponents": [
 						{
-							"@id": "pkg:npm/extract-zip@2.0.1"
+							"@id": "pkg:npm/domutils@3.2.2"
 						}
 					]
 				}
 			],
 			"status": "not_affected",
 			"justification": "component_not_present",
-			"impact_statement": "extract-zip is a development-only transitive dependency (webdriverio -> @wdio/utils -> @puppeteer/browsers -> extract-zip) used by the browser test runner to unpack browser builds downloaded from the vendors in CI. The published package has zero runtime dependencies, so extract-zip is not present in any released asset and never runs on user input. No patched release of extract-zip exists; the statement is withdrawn when webdriverio drops the dependency."
+			"impact_statement": "domutils is a development-only transitive dependency (webdriverio -> cheerio -> domutils) that webdriverio loads only to serialize HTML in getHTML(), which the browser tests of this repository never call. The published package has zero runtime dependencies, so domutils is not present in any released asset and never parses user input. The fix is only in domutils 4, whose API cheerio 1.2.0 (the latest release) does not support; the statement is withdrawn when cheerio moves to domutils 4."
 		},
 		{
 			"vulnerability": {
-				"@id": "https://github.com/advisories/GHSA-7pqw-9j4j-h8q3",
-				"name": "GHSA-7pqw-9j4j-h8q3",
-				"description": "extract-zip allows arbitrary file writes through symlink archive entries"
+				"@id": "https://github.com/advisories/GHSA-67qx-9g9r-35qr",
+				"name": "GHSA-67qx-9g9r-35qr",
+				"description": "domutils nested feed items multiply media objects in getFeed()"
 			},
-			"timestamp": "2026-09-18T04:45:00Z",
+			"timestamp": "2026-12-24T03:30:00Z",
 			"products": [
 				{
 					"@id": "pkg:npm/%40brazilian-utils/brazilian-utils",
 					"subcomponents": [
 						{
-							"@id": "pkg:npm/extract-zip@2.0.1"
+							"@id": "pkg:npm/domutils@3.2.2"
 						}
 					]
 				}
 			],
 			"status": "not_affected",
 			"justification": "component_not_present",
-			"impact_statement": "extract-zip is a development-only transitive dependency (webdriverio -> @wdio/utils -> @puppeteer/browsers -> extract-zip) used by the browser test runner to unpack browser builds downloaded from the vendors in CI. The published package has zero runtime dependencies, so extract-zip is not present in any released asset and never runs on user input. No patched release of extract-zip exists; the statement is withdrawn when webdriverio drops the dependency."
+			"impact_statement": "domutils is a development-only transitive dependency (webdriverio -> cheerio -> domutils) that webdriverio loads only to serialize HTML in getHTML(), which the browser tests of this repository never call. The published package has zero runtime dependencies, so domutils is not present in any released asset and never parses user input. The fix is only in domutils 4, whose API cheerio 1.2.0 (the latest release) does not support; the statement is withdrawn when cheerio moves to domutils 4."
 		},
 		{
 			"vulnerability": {
-				"@id": "https://github.com/advisories/GHSA-hp3w-g68c-fv3c",
-				"name": "GHSA-hp3w-g68c-fv3c",
-				"description": "sprintf-js denial of service through unbounded precision specifiers"
+				"@id": "https://github.com/advisories/GHSA-5pwf-qwq7-cwxj",
+				"name": "GHSA-5pwf-qwq7-cwxj",
+				"description": "domutils call stack overflow in findOne(), existsOne() and getElementById() on deeply nested documents"
 			},
-			"timestamp": "2026-10-09T06:30:00Z",
+			"timestamp": "2026-12-24T03:30:00Z",
 			"products": [
 				{
 					"@id": "pkg:npm/%40brazilian-utils/brazilian-utils",
 					"subcomponents": [
 						{
-							"@id": "pkg:npm/sprintf-js@1.0.3"
+							"@id": "pkg:npm/domutils@3.2.2"
 						}
 					]
 				}
 			],
 			"status": "not_affected",
 			"justification": "component_not_present",
-			"impact_statement": "sprintf-js is a development-only transitive dependency (@microsoft/api-extractor -> @rushstack/ts-command-line -> argparse -> sprintf-js) that formats the tool's own messages while the API report is built in CI. The published package has zero runtime dependencies, so sprintf-js is not present in any released asset and never formats user input. No patched release of sprintf-js exists; the statement is withdrawn when argparse drops the dependency."
+			"impact_statement": "domutils is a development-only transitive dependency (webdriverio -> cheerio -> domutils) that webdriverio loads only to serialize HTML in getHTML(), which the browser tests of this repository never call. The published package has zero runtime dependencies, so domutils is not present in any released asset and never parses user input. The fix is only in domutils 4, whose API cheerio 1.2.0 (the latest release) does not support; the statement is withdrawn when cheerio moves to domutils 4."
+		},
+		{
+			"vulnerability": {
+				"@id": "https://github.com/advisories/GHSA-f3vc-4w2g-4762",
+				"name": "GHSA-f3vc-4w2g-4762",
+				"description": "domutils call stack overflow during text extraction on deeply nested documents"
+			},
+			"timestamp": "2026-12-24T03:30:00Z",
+			"products": [
+				{
+					"@id": "pkg:npm/%40brazilian-utils/brazilian-utils",
+					"subcomponents": [
+						{
+							"@id": "pkg:npm/domutils@3.2.2"
+						}
+					]
+				}
+			],
+			"status": "not_affected",
+			"justification": "component_not_present",
+			"impact_statement": "domutils is a development-only transitive dependency (webdriverio -> cheerio -> domutils) that webdriverio loads only to serialize HTML in getHTML(), which the browser tests of this repository never call. The published package has zero runtime dependencies, so domutils is not present in any released asset and never parses user input. The fix is only in domutils 4, whose API cheerio 1.2.0 (the latest release) does not support; the statement is withdrawn when cheerio moves to domutils 4."
+		},
+		{
+			"vulnerability": {
+				"@id": "https://github.com/advisories/GHSA-pvqx-4ghw-x6gp",
+				"name": "GHSA-pvqx-4ghw-x6gp",
+				"description": "domutils quadratic time comparing the positions of deeply nested nodes"
+			},
+			"timestamp": "2026-12-24T03:30:00Z",
+			"products": [
+				{
+					"@id": "pkg:npm/%40brazilian-utils/brazilian-utils",
+					"subcomponents": [
+						{
+							"@id": "pkg:npm/domutils@3.2.2"
+						}
+					]
+				}
+			],
+			"status": "not_affected",
+			"justification": "component_not_present",
+			"impact_statement": "domutils is a development-only transitive dependency (webdriverio -> cheerio -> domutils) that webdriverio loads only to serialize HTML in getHTML(), which the browser tests of this repository never call. The published package has zero runtime dependencies, so domutils is not present in any released asset and never parses user input. The fix is only in domutils 4, whose API cheerio 1.2.0 (the latest release) does not support; the statement is withdrawn when cheerio moves to domutils 4."
+		},
+		{
+			"vulnerability": {
+				"@id": "https://github.com/advisories/GHSA-qx47-vpjg-465w",
+				"name": "GHSA-qx47-vpjg-465w",
+				"description": "domutils quadratic time in find() and findAll() on deeply nested documents"
+			},
+			"timestamp": "2026-12-24T03:30:00Z",
+			"products": [
+				{
+					"@id": "pkg:npm/%40brazilian-utils/brazilian-utils",
+					"subcomponents": [
+						{
+							"@id": "pkg:npm/domutils@3.2.2"
+						}
+					]
+				}
+			],
+			"status": "not_affected",
+			"justification": "component_not_present",
+			"impact_statement": "domutils is a development-only transitive dependency (webdriverio -> cheerio -> domutils) that webdriverio loads only to serialize HTML in getHTML(), which the browser tests of this repository never call. The published package has zero runtime dependencies, so domutils is not present in any released asset and never parses user input. The fix is only in domutils 4, whose API cheerio 1.2.0 (the latest release) does not support; the statement is withdrawn when cheerio moves to domutils 4."
 		}
 	]
 }

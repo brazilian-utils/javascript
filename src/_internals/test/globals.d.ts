@@ -15,6 +15,7 @@ declare const Deno: {
 interface ImportMeta {
 	readonly env: {
 		readonly MODE: string;
+		readonly RUN_BENCHMARKS?: string;
 	};
 }
 

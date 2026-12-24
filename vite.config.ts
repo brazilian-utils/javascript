@@ -5,7 +5,7 @@ import { transform } from "esbuild";
 import { rules as sonarjsPluginRules } from "eslint-plugin-sonarjs";
 import { defineConfig } from "vite-plus";
 import { type PackUserConfig } from "vite-plus/pack";
-import { webdriverio } from "vite-plus/test/browser-webdriverio";
+import { type BrowserConfigOptions } from "vite-plus/test/node";
 
 const rootDirectory = import.meta.dirname;
 const sourceDirectory = resolve(rootDirectory, "src");
@@ -29,7 +29,7 @@ const sonarjsRules = Object.fromEntries(
  */
 const emitCjsDtsTwin = (): PackPlugin => ({
 	name: "brazilian-utils:emit-cjs-dts-twin",
-	generateBundle(_options, bundle) {
+	generateBundle(_options, bundle): void {
 		const dts: (typeof bundle)[string] | undefined = bundle["brazilian-utils.d.ts"];
 		if (dts === undefined) return;
 		this.emitFile({
@@ -48,12 +48,43 @@ const emitCjsDtsTwin = (): PackPlugin => ({
  */
 const minifyUmdChunk = (): PackPlugin => ({
 	name: "brazilian-utils:minify-umd",
-	async renderChunk(code, _chunk, options) {
+	async renderChunk(code, _chunk, options): Promise<{ code: string; map: string } | null> {
 		if (options.format !== "umd") return null;
 		const result = await transform(code, { minify: true, sourcemap: true, target: "es2020" });
 		return { code: result.code, map: result.map };
 	},
 });
+
+/**
+ * The browser setup, only for a run that asks for it (`--browser.enabled`): webdriverio needs a
+ * newer Node.js than the oldest one the library supports, where importing it throws, and every
+ * other command would load it for nothing.
+ * @returns {Promise<BrowserConfigOptions | undefined>} The vitest `browser` options.
+ */
+const loadBrowserConfig = async (): Promise<BrowserConfigOptions | undefined> => {
+	if (!process.argv.some((argument) => argument.startsWith("--browser"))) return undefined;
+
+	const { webdriverio } = await import("@vitest/browser-webdriverio");
+
+	return {
+		provider: webdriverio(),
+		connectTimeout: 120_000,
+		instances: [
+			/**
+			 * Edge ships without a setuid sandbox helper on the ubuntu-latest runner image, so it
+			 * aborts at startup unless the SUID sandbox is disabled. Chrome and Firefox are
+			 * unaffected.
+			 */
+			{
+				browser: "edge",
+				provider: webdriverio({ capabilities: { "ms:edgeOptions": { args: ["--no-sandbox"] } } }),
+			},
+			{ browser: "chrome" },
+			{ browser: "safari" },
+			{ browser: "firefox" },
+		],
+	};
+};
 
 /**
  * Every util directory under `src/` (skipping the `_`-prefixed internal ones) that has a
@@ -449,10 +480,16 @@ export default defineConfig({
 			"sonarjs/redundant-type-aliases": "off",
 			// test.todo is a runtime shim feature, not a pending task.
 			"sonarjs/todo-tag": "off",
+			// Reports every file without tests; the override below turns it on for the test files.
+			"sonarjs/no-empty-test-file": "off",
 			"sonarjs/cognitive-complexity": ["error", 25],
 			"sonarjs/regex-complexity": ["error", { threshold: 25 }],
 		},
 		overrides: [
+			{
+				files: ["src/**/*.test.ts"],
+				rules: { "sonarjs/no-empty-test-file": "error" },
+			},
 			{
 				files: ["src/_internals/test/**"],
 				rules: {
@@ -524,24 +561,7 @@ export default defineConfig({
 			include: ["src/**/*.test.ts"],
 			exclude: ["**/node_modules/**", "**/dist/**", "**/.stryker-tmp/**", "**/reports/**"],
 		},
-		browser: {
-			provider: webdriverio(),
-			connectTimeout: 120_000,
-			instances: [
-				/**
-				 * Edge ships without a setuid sandbox helper on the ubuntu-latest runner image, so it
-				 * aborts at startup unless the SUID sandbox is disabled. Chrome and Firefox are
-				 * unaffected.
-				 */
-				{
-					browser: "edge",
-					provider: webdriverio({ capabilities: { "ms:edgeOptions": { args: ["--no-sandbox"] } } }),
-				},
-				{ browser: "chrome" },
-				{ browser: "safari" },
-				{ browser: "firefox" },
-			],
-		},
+		browser: await loadBrowserConfig(),
 		coverage: {
 			provider: "v8",
 			reporter: ["text", "lcov"],
