@@ -143,7 +143,7 @@ const MS_PER_DAY = 86_400_000;
 const fromSerialDate = (serial: string, header: string): number => {
 	const days = Number(serial);
 
-	if (!Number.isFinite(days)) throw new Error(`${header} is not a serial date: "${serial}"`);
+	if (!Number.isFinite(days)) throw new TypeError(`${header} is not a serial date: "${serial}"`);
 
 	return Date.UTC(1899, 11, 30) + days * MS_PER_DAY;
 };

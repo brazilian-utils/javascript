@@ -25,7 +25,7 @@ const SPACE_RUN_REGEX = / {2,}/g;
 export const sanitizeToAscii = (value: string): string =>
 	value
 		.normalize("NFD")
-		.replace(WHITESPACE_REGEX, " ")
-		.replace(NON_PRINTABLE_ASCII_REGEX, "")
-		.replace(SPACE_RUN_REGEX, " ")
+		.replaceAll(WHITESPACE_REGEX, " ")
+		.replaceAll(NON_PRINTABLE_ASCII_REGEX, "")
+		.replaceAll(SPACE_RUN_REGEX, " ")
 		.trim();

@@ -1,6 +1,6 @@
-import { bench as vitestBench, test } from "vite-plus/test";
+import { test } from "vite-plus/test";
 
-import { bench as noopBench } from "./noop";
+import { type Bench } from "./noop";
 
 export {
 	afterEach,
@@ -13,15 +13,21 @@ export {
 	vi,
 } from "vite-plus/test";
 
-const isBenchmarkMode = (): boolean => import.meta.env.MODE === "benchmark";
+const measure: Bench = (name, callback) => {
+	test(name, async (context) => {
+		await context.bench(name, callback).run();
+	});
+};
 
 /**
- * In benchmark mode (`npm run bench`) this is vitest's own `bench`. In test mode every benchmark
+ * In `npm run bench` (which sets `RUN_BENCHMARKS`) every benchmark is a test that measures the
+ * callback with vitest's `bench` fixture. In a normal run, where vitest refuses that fixture, it
  * is registered as a todo test instead, so a `describe("<name> benchmarks")` block is never an
  * empty suite (which vitest reports as a failure) and shows up in the run as todo.
  */
-export const bench: typeof vitestBench = isBenchmarkMode()
-	? vitestBench
-	: Object.assign((name: string): void => {
-			test.todo(name);
-		}, noopBench);
+export const bench: Bench =
+	import.meta.env.RUN_BENCHMARKS === "1"
+		? measure
+		: (name): void => {
+				test.todo(name);
+			};
