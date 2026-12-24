@@ -152,7 +152,7 @@
 	"english_status": "Met",
 	"english_justification": "Code, docs and issues are in English; the docs are also translated to Portuguese.",
 	"maintained_status": "Met",
-	"maintained_justification": "Actively maintained: 2.4.0 released in September 2026, with commits and merged pull requests every week.",
+	"maintained_justification": "Actively maintained: 2.5.0 released in October 2026, with commits and merged pull requests every week.",
 	"repo_public_status": "Met",
 	"repo_public_justification": "https://github.com/brazilian-utils/javascript",
 	"repo_track_status": "Met",
