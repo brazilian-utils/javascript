@@ -1,0 +1,15 @@
+name: Probe
+on: {push: {branches: [tmp/dataset-probe]}}
+permissions: {contents: read}
+jobs:
+  p:
+    strategy: {fail-fast: false, matrix: {n: [1, 2, 3]}}
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - run: |
+          curl -sS -m 60 -A node -o a.zip -w '%{http_code} %{content_type} %{size_download}\n' https://www.anatel.gov.br/dadosabertos/paineis_de_dados/areastarifarias/pgcn.zip || true
+          file a.zip; unzip -l a.zip | sed 's/^/ZIP /' || head -c 300 a.zip
+          for f in $(unzip -Z1 a.zip | tr ' ' '?'); do echo "FILE $f"; unzip -p a.zip "$f" | head -c 700 | iconv -f utf-8 -t utf-8 -c; echo; done
+          curl -sSL -m 60 -A node -o p.html -w '%{http_code} %{size_download} %{url_effective}\n' https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/documentacao-atual || true
+          grep -oiE '<a [^>]*href="[^"]*"[^>]*>[^<]*' p.html | grep -iE 'anexo|xlsx|nbs|zip' | sed 's/^/LINK /'
