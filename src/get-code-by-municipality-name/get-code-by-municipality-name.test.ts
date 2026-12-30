@@ -43,6 +43,12 @@ describe("getCodeByMunicipalityName", () => {
 		expect(getCodeByMunicipalityName({ municipalityName: "saopaulo", stateCode: "SP" })).toBeNull();
 	});
 
+	it("should match a name written with a typographic apostrophe", () => {
+		expect(
+			getCodeByMunicipalityName({ municipalityName: "Santa Bárbara d’Oeste", stateCode: "SP" }),
+		).toBe("3545803");
+	});
+
 	it("should keep the hyphen of a name", () => {
 		expect(getCodeByMunicipalityName({ municipalityName: "Ceara-Mirim", stateCode: "RN" })).toBe(
 			"2402600",

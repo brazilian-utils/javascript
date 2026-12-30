@@ -35,7 +35,8 @@ export type GetCodeByMunicipalityNameParams = {
  *
  * The name ignores accents and casing (`ç` is read as `c`), and every run of whitespace
  * collapses into a single space, so `"conceicao  do coite"` matches `"Conceição do Coité"`; a
- * name written without a space the dataset carries does not match. The casing is folded to upper
+ * name written without a space the dataset carries does not match. The apostrophe of `"d'Oeste"`
+ * may also be written `’`, `‘`, `´` or `` ` ``. The casing is folded to upper
  * case, the direction Unicode expands `"ß"` to `"SS"` in. `stateCode` ignores casing
  * and surrounding whitespace, as every util that takes a state does. The same name in another state
  * is another municipality, so the state code is required. Missing or malformed `params`, and a
