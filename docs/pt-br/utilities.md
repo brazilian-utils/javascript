@@ -1640,6 +1640,7 @@ formatCurrency(10756.11); // 10.756,11
 formatCurrency(10756.123, { precision: 3 }); // 10.756,123
 formatCurrency(1234.56, { symbol: true }); // R$ 1.234,56
 formatCurrency(-1050); // -1.050,00 (o sinal de um number é preservado)
+formatCurrency(-0.001); // 0,00 (um valor que arredonda para zero não tem sinal)
 formatCurrency('123456'); // 123.456,00 (dígitos simples são lidos como número inteiro)
 formatCurrency('1.234,56'); // 1.234,56 (o último "," ou "." seguido de 1 a 2 dígitos é o separador decimal)
 formatCurrency('-10.5'); // -10,50 (o "-" inicial é preservado)
