@@ -31,7 +31,7 @@ jobs:
         uses: raven-actions/actionlint@b2c081142d48083ced1b35912160cab58b91b816 # v2.3.0
 
       - name: Run zizmor
-        uses: zizmorcore/zizmor-action@1b4550e929643b8b26a62303c6bd64814271a4f1 # v0.9.2
+        uses: zizmorcore/zizmor-action@1e39f8d373aa54ec2f761ee0c382a90848d21b38 # v0.10.0
         with:
           min-severity: low
 
@@ -44,13 +44,44 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          # On a pull request HEAD is the merge commit, so its first parent is the base.
+          fetch-depth: 2
           persist-credentials: false
 
+      # An advisory published today fails the audit of every open pull request, whatever it
+      # changes. Only the ones that can change what is installed are audited: Dependabot's, the
+      # release pull request (it bumps the version in package.json) and any other that touches
+      # these files. Pushes to main, the weekly run and the release itself are always audited.
+      # The steps are skipped, not the job, which is a required status check.
+      - name: Check whether the dependencies have to be audited
+        id: scope
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          audit=true
+          if [ "$EVENT_NAME" = "pull_request" ] &&
+            git diff --quiet HEAD^1 HEAD -- package.json package-lock.json audit-ci.json osv-scanner.toml openvex.json; then
+            audit=false
+            echo "The pull request does not change the dependencies: nothing to audit."
+          fi
+          echo "audit=$audit" >> "$GITHUB_OUTPUT"
+
       - name: Run OSV-Scanner
-        uses: google/osv-scanner-action/osv-scanner-action@32d3cd482bdadfb38b186c0ad1b031902d55d932 # v2.7.1
+        if: ${{ steps.scope.outputs.audit == 'true' }}
+        uses: google/osv-scanner-action/osv-scanner-action@b063649de1d90608953d3544d68935524358a428 # v2.8.1
         with:
           scan-args: |
             --lockfile=package-lock.json
+
+      - name: Setup Node.js
+        if: ${{ steps.scope.outputs.audit == 'true' }}
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+
+      - name: Run audit-ci
+        if: ${{ steps.scope.outputs.audit == 'true' }}
+        run: npm run check:audit
 
   secrets:
     name: Scan for committed secrets
@@ -70,7 +101,7 @@ jobs:
       # tool-independent check, over the commits of the pull request or push and, on the weekly
       # run and on a manual one, over the whole history.
       - name: Run TruffleHog
-        uses: trufflesecurity/trufflehog@4ef51f69ca6347aaa76a5e64a87eac9c0c909f71 # v3.100.1
+        uses: trufflesecurity/trufflehog@3dc82c45120c916f3c5bbc5d56f4a75bbb70cb47 # v3.101.0
         with:
           extra_args: --results=verified,unknown
 
@@ -99,6 +130,6 @@ jobs:
           publish_results: true
 
       - name: Upload the results to code scanning
-        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
         with:
           sarif_file: results.sarif
