@@ -38,19 +38,17 @@ export const parseDecimal = (value: string, options?: ParseDecimalOptions): numb
 	const sign = prefix.includes("-") ? -1 : 1;
 
 	const cleaned = value.replaceAll(/[^\d.,]/g, "");
-	const separatorIndex = Math.max(cleaned.lastIndexOf(","), cleaned.lastIndexOf("."));
+	const groups = cleaned.split(/[,.]/);
 
-	if (separatorIndex === -1) {
+	if (groups.length === 1) {
 		return sign * (Number.parseInt(cleaned, 10) / 10 ** minorUnits) || 0;
 	}
 
-	const fraction = cleaned.slice(separatorIndex + 1);
-	const isDecimal = fraction.length <= maxFractionDigits;
-	const integerPart = (isDecimal ? cleaned.slice(0, separatorIndex) : cleaned).replaceAll(
-		/\D/g,
-		"",
-	);
-	const numeric = isDecimal ? `${integerPart}.${fraction}` : integerPart;
+	const lastIndex = groups.findLastIndex((group) => group !== "");
+	const isDecimal = lastIndex > 0 && groups[lastIndex].length <= maxFractionDigits;
+	const numeric = isDecimal
+		? `${groups.slice(0, lastIndex).join("")}.${groups[lastIndex]}`
+		: groups.join("");
 
 	return sign * Number.parseFloat(numeric) || 0;
 };

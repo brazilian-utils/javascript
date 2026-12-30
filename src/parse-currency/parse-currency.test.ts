@@ -89,6 +89,12 @@ describe("parseCurrency", () => {
 			expect(parseCurrency("1,5")).toBe(1.5);
 			expect(parseCurrency("1.059")).toBe(1059);
 		});
+
+		test("when the value ends in punctuation", () => {
+			expect(parseCurrency("R$ 1.234,56.")).toBe(1234.56);
+			expect(parseCurrency("R$ 10,00 (dez reais).")).toBe(10);
+			expect(parseCurrency("1234.")).toBe(1234);
+		});
 	});
 
 	describe("should keep the cents convention for plain digit strings", () => {

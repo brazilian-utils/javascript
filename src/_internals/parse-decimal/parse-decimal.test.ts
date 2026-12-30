@@ -54,6 +54,13 @@ describe("parseDecimal", () => {
 
 	test("should handle a trailing separator", () => {
 		expect(parseDecimal("1.234,")).toBe(1234);
+		expect(parseDecimal("12.")).toBe(12);
+		expect(parseDecimal("1.234,56.")).toBe(1234.56);
+		expect(parseDecimal("R$ 10,00...")).toBe(10);
+		expect(parseDecimal("R$ .")).toBe(0);
+	});
+
+	test("should handle a leading separator", () => {
 		expect(parseDecimal(",50")).toBe(0.5);
 	});
 });
