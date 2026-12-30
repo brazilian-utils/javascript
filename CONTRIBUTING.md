@@ -11,7 +11,7 @@ By participating in this project, you agree to abide by our
 
 ### Requirements
 
-- Node.js `24` for development (see `.nvmrc`): the toolchain (Vite+) needs it. The **library itself** supports Node.js `^20.19.0 || >=22.12.0` (the `engines` field); the CI runs the test suite on Node 20, 22, 24 and 26.
+- Node.js `26` for development (see `.nvmrc`): the toolchain (Vite+) needs it. The **library itself** supports Node.js `^20.19.0 || >=22.12.0` (the `engines` field); the CI runs the test suite on Node 20, 22, 24 and 26.
 - [npm](https://docs.npmjs.com) `12.x` (the exact version is pinned via `packageManager` in `package.json`)
 
 ### Setup

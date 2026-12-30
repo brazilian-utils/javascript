@@ -126,7 +126,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 24
+          node-version: 26
           registry-url: https://registry.npmjs.org
 
       - name: Setup
@@ -151,7 +151,7 @@ jobs:
           cat tree-shaking.md >> "$GITHUB_STEP_SUMMARY"
 
       - name: Ensure npm supports staged publishing and OIDC (npm >= 11.15)
-        # Node.js 24.18 and later bundle npm 11.16+, so the npm that actions/setup-node ships is
+        # Node.js 26 bundles npm 11.16+, so the npm that actions/setup-node ships is
         # enough; upgrading it with `npm install -g` is an unpinned install for OpenSSF Scorecard
         # (Pinned-Dependencies), so the step only asserts the version and never installs anything.
         run: |
@@ -221,7 +221,7 @@ jobs:
       - name: Setup
         uses: ./.github/actions/setup
         with:
-          node-version: 24
+          node-version: 26
 
       - name: Install dependencies
         run: npm ci
