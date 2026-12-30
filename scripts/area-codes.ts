@@ -7,7 +7,7 @@ import { readZipFile } from "./read-xlsx-sheet.ts";
 
 const PGCN_URL = "https://www.anatel.gov.br/dadosabertos/paineis_de_dados/areastarifarias/pgcn.zip";
 
-const PGCN_CSV = "Codigos_Nacionais.csv";
+const PGCN_CSV = "pgcn/Codigos_Nacionais.csv";
 
 const PGCN_HEADER = [
 	"CO_MUNICIPIO",

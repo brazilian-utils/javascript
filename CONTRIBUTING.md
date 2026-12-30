@@ -11,7 +11,7 @@ By participating in this project, you agree to abide by our
 
 ### Requirements
 
-- Node.js `24` for development (see `.nvmrc`): the toolchain (Vite+) needs it. The **library itself** supports Node.js `^20.19.0 || >=22.12.0` (the `engines` field); the CI runs the test suite on Node 20, 22, 24 and 26.
+- Node.js `26` for development (see `.nvmrc`): the toolchain (Vite+) needs it. The **library itself** supports Node.js `^20.19.0 || >=22.12.0` (the `engines` field); the CI runs the test suite on Node 20, 22, 24 and 26.
 - [npm](https://docs.npmjs.com) `12.x` (the exact version is pinned via `packageManager` in `package.json`)
 
 ### Setup
@@ -53,6 +53,7 @@ and is invoked through the `npm` scripts below, so you don't need to install any
 | `npm run check:api`                                                                                                       | Builds the package and runs `scripts/api.ts`: API Extractor fails on an undocumented public declaration or an unexported type the API refers to, a breaking change against the last release on npm fails, and the API diff is shown ([details](#public-api-validation)). |
 | `npm run check:commits`                                                                                                   | Checks the commit messages since `origin/main` with commitlint (Conventional Commits).                                                                                                                                                                                   |
 | `npm run check:lockfile`                                                                                                  | Checks `package-lock.json` only resolves to the npm registry over HTTPS with integrity hashes (lockfile-lint).                                                                                                                                                           |
+| `npm run check:audit`                                                                                                     | Fails when a dependency has a known vulnerability of high or critical severity that is not allow-listed (`audit-ci`).                                                                                                                                                    |
 | `npm run check:vex`                                                                                                       | Checks that every advisory suppressed for `audit-ci` and OSV-Scanner has a `not_affected` statement in `openvex.json`, and nothing else does.                                                                                                                            |
 
 Before opening a pull request, make sure `npm run check` and `npm run test` both pass locally. If your
@@ -107,9 +108,15 @@ itself:
   read from a file kept in the repository, `scripts/data/cbo2002-ocupacao.csv`: the MTE serves
   its current release only after a reCAPTCHA, so a new release is downloaded by hand from
   https://cbo.mte.gov.br/cbosite/pages/downloads.jsf ("Estrutura CBO (CSV)"), reviewed, copied
-  over that file and its digest put in `CBO_CSV_SHA256` of `scripts/cbo.ts`. When a run changes a file, the workflow opens a pull request whose description, written
-  by `scripts/data-summary.ts`, lists per table how many entries were added and removed, with a
-  sample of each. Never edit these files by hand.
+  over that file and its digest put in `CBO_CSV_SHA256` of `scripts/cbo.ts`. The workflow rebuilds
+  on a few runners at once and keeps what any of them got, since the official sites refuse some of
+  their addresses; a table no runner got fails the run without holding back the others. The
+  CONFAZ, the source of the CFOP and of the CEST (`cest.ts`), refuses all of them and the DATASUS
+  most of them, so the CEST, the CFOP and the CID-10 are only warned about: run `npm run
+  build:data -- cest cfop cid10` from a network in Brazil to refresh them. When a run changes a
+  file, the workflow opens a pull request whose description, written by `scripts/data-summary.ts`,
+  lists per table how many entries were added and removed, with a sample of each. Never edit these
+  files by hand.
 - **Maintained by hand**, because the source is a law or a regulation with no machine-readable
   form: area codes and their states (Anatel, `area-codes.ts`), service phone prefixes (Anatel,
   `service-phone.ts`), national and state holidays (`holidays.ts`), the órgãos and tribunals of the
@@ -370,7 +377,9 @@ public signatures are pinned by the `describe("<name> types")` blocks in the tes
   scans `package-lock.json` with [OSV-Scanner](https://google.github.io/osv-scanner/) and scans the
   commits of every pull request (the whole history on the weekly run) for leaked secrets with
   [TruffleHog](https://github.com/trufflesecurity/trufflehog), next to GitHub's own secret scanning
-  and push protection; the `Check` workflow runs `audit-ci` and lockfile-lint on top, and
+  and push protection; `audit-ci` (`npm run check:audit`) runs next to OSV-Scanner, both only
+  on the pull requests that change the dependencies, on `main`, weekly and before a release is
+  published; the `Check` workflow runs lockfile-lint on top, and
   `npm run check:vex` keeps the advisories those two suppress accounted for in `openvex.json` (see
   SECURITY.md). The `Security` workflow also runs the
   [OpenSSF Scorecard](https://scorecard.dev/viewer/?uri=github.com/brazilian-utils/javascript) on
@@ -551,9 +560,9 @@ to what no tool can judge.
 **What CI already decided.** A reviewer does not re-check these; a red check is a "not yet":
 formatting, lint and types (`vp check`), the tests on every runtime, 100% coverage and mutation
 score, duplicated code (jscpd), unused files and exports (knip), the public API check, bundle size
-per export (the tree-shaking report), the lockfile, known vulnerabilities (`audit-ci`,
-OSV-Scanner), CodeQL, the workflow linters, stale committed generated files (`jsr.json`), the
-generator of the guides' examples running and the commit messages.
+per export (the tree-shaking report), the lockfile, known vulnerabilities when the
+dependencies change (`audit-ci`, OSV-Scanner), CodeQL, the workflow linters, stale committed
+generated files (`jsr.json`), the generator of the guides' examples running and the commit messages.
 
 **What the reviewer checks**, in this order:
 
