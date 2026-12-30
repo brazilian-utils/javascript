@@ -9,7 +9,7 @@
  * CONFAZ heads with this line:
  * "Alterado pelo Conv. ICMS 38/19, 130/19, 142/19, 165/19, 240/19, 72/20, 120/20, 150/20,
  * 74/21, 04/22, 66/22, 108/22, 154/22, 195/22, 53/23, 171/23, 206/23, 225/23, 51/24, 95/24,
- * 123/24, 174/24, 178/24, 180/24."
+ * 123/24, 174/24, 178/24, 180/24, 107/26."
  *
  * Only the wording in force of each item is kept: the superseded wordings CONFAZ prints next
  * to it and the items marked "REVOGADO" are left out. The NCM/SH column of the annexes is not
@@ -858,12 +858,15 @@ go,\
 2s,\
 2s,\
 2s,\
+1,\
+2r,\
+1,\
+2r,\
 2s,\
 2s,\
 2s,\
-2s,\
-2s,\
-2s,\
+1,\
+2r,\
 2s,\
 1,\
 2r,\
