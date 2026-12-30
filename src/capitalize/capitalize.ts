@@ -156,14 +156,25 @@ const isPossessive = (tokens: string[], index: number, word: string): boolean =>
 	word.length === 1 && isApostrophe(tokens[index - 1]);
 
 /**
+ * Whether what was just written is a company designation, so that a `ME` attached to it by a
+ * hyphen (`"LTDA-ME"`) is one too, not the enclitic pronoun.
+ *
+ * @param {string | undefined} written - The last piece written, `undefined` at the start of the value.
+ * @returns {boolean} `true` when it is a company designation.
+ */
+const isCompanyDesignation = (written: string | undefined): boolean =>
+	written !== undefined && COMPANY_DESIGNATIONS.includes(written.toUpperCase());
+
+/**
  * Whether a word of the upper case list stands where it is written in upper case. Every
  * designation but the ones of `TRAILING_DESIGNATIONS` is upper case wherever it appears; those
  * are upper case only as the last word of the value or right before an adjacent company
  * designation of the list in force (`"EPP"`, `"S/A"`), and never when a hyphen or an apostrophe
- * attaches them to the previous word, where they are the enclitic pronoun (`"diga-me"`).
+ * attaches them to the previous word, where they are the enclitic pronoun (`"diga-me"`), unless
+ * that word is itself a company designation (`"ltda-me"`).
  *
  * @param {string} word - The word being written, in upper case.
- * @param {boolean} enclitic - Whether a hyphen or an apostrophe attaches the word to the previous one.
+ * @param {boolean} enclitic - Whether a hyphen or an apostrophe attaches the word to a previous one that is not a company designation.
  * @param {{ joined: boolean; designation: string }} ahead - What follows the word: whether the next word is joined to it and the designation it forms (`""` when the word is the last one).
  * @param {Set<string>} upperCaseSet - The upper case word list in force.
  * @returns {boolean} `true` when the word is written in upper case where it stands.
@@ -261,7 +272,8 @@ const capitalizeWord = (word: string): string => {
  *   de Novembro"` and `"rua xxiv de maio"` becomes `"Rua XXIV de Maio"`). `ME` is also
  *   the pt-BR pronoun "me", so it is only upper cased in the designation position, as the last
  *   word of the value (`"fulano comércio me"` becomes `"Fulano Comércio ME"`) or right before
- *   another designation (`"fulano me epp"` becomes `"Fulano ME EPP"`); anywhere else it is an
+ *   another designation (`"fulano me epp"` becomes `"Fulano ME EPP"`), including when a hyphen
+ *   attaches it to one (`"fulano ltda-me"` becomes `"Fulano LTDA-ME"`); anywhere else it is an
  *   ordinary word, so `"diga-me a verdade"` becomes `"Diga-Me a Verdade"` and the municipality
  *   `"não-me-toque"` becomes `"Não-Me-Toque"`. A designation
  *   written around a slash, `S/A` and `S/S`, is matched across that slash even though a slash
@@ -311,6 +323,7 @@ const capitalizeWord = (word: string): string => {
  * capitalize("bob's"); // "Bob's"
  * capitalize("rua a, 100"); // "Rua A, 100"
  * capitalize("fulano comércio me"); // "Fulano Comércio ME"
+ * capitalize("fulano comércio ltda-me"); // "Fulano Comércio LTDA-ME"
  * capitalize("não-me-toque"); // "Não-Me-Toque"
  * capitalize("(empresa) ltda"); // "(Empresa) LTDA"
  * capitalize("luiz von schmidt"); // "Luiz von Schmidt"
@@ -350,8 +363,8 @@ export const capitalize = (value: string, options?: CapitalizeOptions): string =
 		}
 
 		if (PUNCTUATION_REGEX.test(token)) {
+			enclitic = ENCLISIS_REGEX.test(token) && !isCompanyDesignation(output.at(-1));
 			output.push(token);
-			enclitic = ENCLISIS_REGEX.test(token);
 			continue;
 		}
 

@@ -216,7 +216,8 @@ export const ENCLISIS_REGEX = /^[-'’‘]$/;
 /**
  * Designations that are only written in upper case in the designation position, that is, as the
  * last word of the name ("Fulano Comércio ME") or right before another company designation
- * ("Fulano ME EPP"), and never attached to the previous word by a hyphen or an apostrophe. `ME`
+ * ("Fulano ME EPP"), and never attached by a hyphen or an apostrophe to a previous word that is not a
+ * company designation itself ("Fulano LTDA-ME"). `ME`
  * is also the pt-BR pronoun "me", so upper-casing it wherever it appears turned free text into
  * `"Diga-ME a Verdade"` and the municipality of Não-Me-Toque/RS into `"Não-ME-Toque"`; anywhere
  * else in the value it is written as an ordinary word.

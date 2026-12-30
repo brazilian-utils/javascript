@@ -207,6 +207,15 @@ describe("capitalize", () => {
 			expect(capitalize("fulano me", { upperCaseWords: ["ME"] })).toBe("Fulano ME");
 		});
 
+		test("when a hyphen attaches ME to another designation", () => {
+			expect(capitalize("fulano comércio ltda-me")).toBe("Fulano Comércio LTDA-ME");
+			expect(capitalize("fulano s/a-me")).toBe("Fulano S/A-ME");
+			expect(capitalize("fulano ltda-me epp")).toBe("Fulano LTDA-ME EPP");
+			expect(capitalize("fulano ltda-me centro")).toBe("Fulano LTDA-Me Centro");
+			expect(capitalize("fulano ltda-me", { upperCaseWords: ["ME"] })).toBe("Fulano Ltda-ME");
+			expect(capitalize("-me")).toBe("-Me");
+		});
+
 		test("when the name carries a foreign particle", () => {
 			expect(capitalize("luiz von schmidt")).toBe("Luiz von Schmidt");
 			expect(capitalize("maria van der berg")).toBe("Maria van der Berg");
