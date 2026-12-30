@@ -139,13 +139,16 @@ gh attestation verify brazilian-utils-brazilian-utils-<version>.tgz --repo brazi
 - The published package has zero runtime dependencies, and a pull request that adds one is not
   merged (see [CONTRIBUTING.md](CONTRIBUTING.md#zero-runtime-dependencies)).
 - No development dependency with a known vulnerability of high or critical severity may be merged
-  or released: `audit-ci --high` and OSV-Scanner run on every pull request and block it, and the
-  weekly Security run catches advisories published in between. Lower severities are fixed in the
-  next regular Dependabot update, and before the next release when a fixed version exists.
+  or released: `audit-ci --high` and OSV-Scanner run on every pull request that changes the
+  dependencies (the release pull request included) and block it, and run again before a release is
+  published. The runs on `main`, on every push and weekly, catch advisories published in between; a
+  pull request that leaves the dependencies alone is not blocked by them. Lower severities are
+  fixed in the next regular Dependabot update, and before the next release when a fixed version
+  exists.
 - An advisory is allow-listed only when it cannot reach the published package or the release
   pipeline (a development-only dependency in a code path the toolchain never exercises), and the
-  allow list in `.github/workflows/check.yml` names each advisory by ID so the exception is
-  reviewable; it is removed as soon as a fixed version is available.
+  allow list in the `check:audit` script of `package.json` names each advisory by ID so the
+  exception is reviewable; it is removed as soon as a fixed version is available.
 - Every such exception is also recorded as a `not_affected` statement, with its justification and
   impact, in [`openvex.json`](openvex.json), the project's [OpenVEX](https://openvex.dev) document,
   so consumers' scanners can be told why the advisory does not apply; `npm run check:vex` runs on

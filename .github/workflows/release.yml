@@ -7,13 +7,13 @@
 #      published yet. A maintainer reviews and merges that PR: that merge is confirmation #1.
 #   2. Merging the release PR makes release-please tag the release commit and create a draft
 #      GitHub Release, which triggers this same workflow again. This time `release_created` is
-#      `true`: the `release-assets` job attaches the tarball, its signed provenance and the SBOM to
-#      the draft and publishes it, and the `publish-npm` job builds, validates and STAGES the
-#      package on npm (`npm stage publish --provenance`). A staged version is not installable until a
-#      maintainer approves it with 2FA, on npmjs.com (package -> Staged versions) or with
-#      `npm stage approve <stage-id>`. That approval is confirmation #2 (npm's
-#      "proof-of-presence"), and the trusted publisher is configured for staged publishing only,
-#      so no workflow can ever publish directly.
+#      `true`: the `audit` job checks the dependencies, then the `release-assets` job attaches the
+#      tarball, its signed provenance and the SBOM to the draft and publishes it, and the
+#      `publish-npm` job builds, validates and STAGES the package on npm (`npm stage publish
+#      --provenance`). A staged version is not installable until a maintainer approves it with 2FA,
+#      on npmjs.com (package -> Staged versions) or with `npm stage approve <stage-id>`. That
+#      approval is confirmation #2 (npm's "proof-of-presence"), and the trusted publisher is
+#      configured for staged publishing only, so no workflow can ever publish directly.
 #
 # Dependabot and dataset-update PRs are included automatically: any conventional commit merged
 # to `main` (via any PR) feeds the next release PR, no extra step needed.
@@ -71,9 +71,40 @@ jobs:
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json
 
+  audit:
+    name: Audit dependencies
+    needs: release-please
+    # The last gate before anything is published: an advisory may have come out after the release
+    # pull request was audited. When it fails nothing is published; fix the dependency on `main`
+    # and release the next version.
+    if: ${{ needs.release-please.outputs.release_created == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout the release tag
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.release-please.outputs.tag_name }}
+          persist-credentials: false
+
+      - name: Run OSV-Scanner
+        uses: google/osv-scanner-action/osv-scanner-action@32d3cd482bdadfb38b186c0ad1b031902d55d932 # v2.7.1
+        with:
+          scan-args: |
+            --lockfile=package-lock.json
+
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+
+      - name: Run audit-ci
+        run: npm run check:audit
+
   publish-npm:
     name: Publish to npm
-    needs: release-please
+    needs: [release-please, audit]
     if: ${{ needs.release-please.outputs.release_created == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -138,7 +169,7 @@ jobs:
 
   publish-jsr:
     name: Publish to JSR
-    needs: release-please
+    needs: [release-please, audit]
     # JSR publishes through OIDC as well: no token is stored. It needs the one-time JSR setup
     # described at the top of this file; until that is done this job fails, and the npm job, which
     # does not depend on it, still publishes.
@@ -169,7 +200,7 @@ jobs:
 
   release-assets:
     name: Attach the signed package to the release
-    needs: release-please
+    needs: [release-please, audit]
     if: ${{ needs.release-please.outputs.release_created == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15

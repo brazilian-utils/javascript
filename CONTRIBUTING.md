@@ -53,6 +53,7 @@ and is invoked through the `npm` scripts below, so you don't need to install any
 | `npm run check:api`                                                                                                       | Builds the package and runs `scripts/api.ts`: API Extractor fails on an undocumented public declaration or an unexported type the API refers to, a breaking change against the last release on npm fails, and the API diff is shown ([details](#public-api-validation)). |
 | `npm run check:commits`                                                                                                   | Checks the commit messages since `origin/main` with commitlint (Conventional Commits).                                                                                                                                                                                   |
 | `npm run check:lockfile`                                                                                                  | Checks `package-lock.json` only resolves to the npm registry over HTTPS with integrity hashes (lockfile-lint).                                                                                                                                                           |
+| `npm run check:audit`                                                                                                     | Fails when a dependency has a known vulnerability of high or critical severity that is not allow-listed (`audit-ci`).                                                                                                                                                    |
 | `npm run check:vex`                                                                                                       | Checks that every advisory suppressed for `audit-ci` and OSV-Scanner has a `not_affected` statement in `openvex.json`, and nothing else does.                                                                                                                            |
 
 Before opening a pull request, make sure `npm run check` and `npm run test` both pass locally. If your
@@ -376,7 +377,9 @@ public signatures are pinned by the `describe("<name> types")` blocks in the tes
   scans `package-lock.json` with [OSV-Scanner](https://google.github.io/osv-scanner/) and scans the
   commits of every pull request (the whole history on the weekly run) for leaked secrets with
   [TruffleHog](https://github.com/trufflesecurity/trufflehog), next to GitHub's own secret scanning
-  and push protection; the `Check` workflow runs `audit-ci` and lockfile-lint on top, and
+  and push protection; `audit-ci` (`npm run check:audit`) runs next to OSV-Scanner, both only
+  on the pull requests that change the dependencies, on `main`, weekly and before a release is
+  published; the `Check` workflow runs lockfile-lint on top, and
   `npm run check:vex` keeps the advisories those two suppress accounted for in `openvex.json` (see
   SECURITY.md). The `Security` workflow also runs the
   [OpenSSF Scorecard](https://scorecard.dev/viewer/?uri=github.com/brazilian-utils/javascript) on
@@ -557,9 +560,9 @@ to what no tool can judge.
 **What CI already decided.** A reviewer does not re-check these; a red check is a "not yet":
 formatting, lint and types (`vp check`), the tests on every runtime, 100% coverage and mutation
 score, duplicated code (jscpd), unused files and exports (knip), the public API check, bundle size
-per export (the tree-shaking report), the lockfile, known vulnerabilities (`audit-ci`,
-OSV-Scanner), CodeQL, the workflow linters, stale committed generated files (`jsr.json`), the
-generator of the guides' examples running and the commit messages.
+per export (the tree-shaking report), the lockfile, known vulnerabilities when the
+dependencies change (`audit-ci`, OSV-Scanner), CodeQL, the workflow linters, stale committed
+generated files (`jsr.json`), the generator of the guides' examples running and the commit messages.
 
 **What the reviewer checks**, in this order:
 

@@ -44,13 +44,44 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          # On a pull request HEAD is the merge commit, so its first parent is the base.
+          fetch-depth: 2
           persist-credentials: false
 
+      # An advisory published today fails the audit of every open pull request, whatever it
+      # changes. Only the ones that can change what is installed are audited: Dependabot's, the
+      # release pull request (it bumps the version in package.json) and any other that touches
+      # these files. Pushes to main, the weekly run and the release itself are always audited.
+      # The steps are skipped, not the job, which is a required status check.
+      - name: Check whether the dependencies have to be audited
+        id: scope
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          audit=true
+          if [ "$EVENT_NAME" = "pull_request" ] &&
+            git diff --quiet HEAD^1 HEAD -- package.json package-lock.json osv-scanner.toml openvex.json; then
+            audit=false
+            echo "The pull request does not change the dependencies: nothing to audit."
+          fi
+          echo "audit=$audit" >> "$GITHUB_OUTPUT"
+
       - name: Run OSV-Scanner
+        if: ${{ steps.scope.outputs.audit == 'true' }}
         uses: google/osv-scanner-action/osv-scanner-action@32d3cd482bdadfb38b186c0ad1b031902d55d932 # v2.7.1
         with:
           scan-args: |
             --lockfile=package-lock.json
+
+      - name: Setup Node.js
+        if: ${{ steps.scope.outputs.audit == 'true' }}
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+
+      - name: Run audit-ci
+        if: ${{ steps.scope.outputs.audit == 'true' }}
+        run: npm run check:audit
 
   secrets:
     name: Scan for committed secrets
