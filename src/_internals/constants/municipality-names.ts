@@ -1217,8 +1217,7 @@ fPindaré\n\
 0Godofredo Viana\n\
 2nçalves Dias\n\
 2vernador Archer\n\
-bEdison Lobão\n\
-cugênio Barros\n\
+bEugênio Barros\n\
 bLuiz Rocha\n\
 bNewton Bello\n\
 cunes Freire\n\
@@ -1298,6 +1297,7 @@ bVargas\n\
 0Raposa\n\
 1iachão\n\
 2bamar Fiquene\n\
+3eirãozinho do Maranhão\n\
 1osário\n\
 0Sambaíba\n\
 2nta Filomena do Maranhão\n\
