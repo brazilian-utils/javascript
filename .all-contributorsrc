@@ -228,6 +228,13 @@
 			"avatar_url": "https://github.com/kwy404.png",
 			"profile": "https://github.com/kwy404",
 			"contributions": ["code", "test"]
+		},
+		{
+			"login": "enzozon",
+			"name": "Enzo Faroni Zon",
+			"avatar_url": "https://github.com/enzozon.png",
+			"profile": "https://github.com/enzozon",
+			"contributions": ["code", "test"]
 		}
 	],
 	"repoType": "github",

@@ -846,12 +846,15 @@ centrada, exceto as classificadas no código 8471.60.54\n\
 0Chaleiras elétricas\n\
 0Ferros elétricos de passar\n\
 1ornos de micro-ondas\n\
-0Outros fornos; fogareiros (incluídas as chapas de cocção), grelhas e assadeiras, exceto os portáteis\n\
-zs as chapas de cocção), grelhas e assadeiras, portáteis\n\
-7aparelhos eletrotérmicos de uso doméstico - Cafeteiras\n\
+0Outros fornos; fogareiros (incluindo as chapas de cocção), grelhas e assadeiras, exceto os portáteis e os classificados no CEST 21.046.01\n\
+0Fogões de cozinha, exceto os portáteis\n\
+0Outros fornos; fogareiros (incluindo as chapas de cocção), grelhas e assadeiras, portáteis, exceto os classificados no CEST 21.047.01\n\
+0Fogões portáteis de cozinha\n\
+0Outros aparelhos eletrotérmicos de uso doméstico - Cafeteiras\n\
 zuso doméstico - Torradeiras\n\
 zuso doméstico\n\
 0Partes das chaleiras, ferros, fornos e outros aparelhos eletrotérmicos da posição 85.16, descritos nos CEST 21.043.00, 21.044.00, 21.045.00, 21.046.00, 21.047.00, 21.048.00, 21.049.00 e 21.050.00\n\
+8os fogões de cozinha da posição 85.16, descritos nos CEST 21.046.01 e 21.047.01\n\
 0Aparelhos telefônicos por fio com unidade auscultador - microfone sem fio\n\
 0Telefones inteligentes (“smartphones”) e para redes celulares, excetos por satélite, os de uso automotivo e os classificados nos CEST 21.053.01\n\
 zs”) e para redes celulares portáteis, excetos por satélite\n\
