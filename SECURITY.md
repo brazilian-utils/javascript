@@ -147,8 +147,8 @@ gh attestation verify brazilian-utils-brazilian-utils-<version>.tgz --repo brazi
   exists.
 - An advisory is allow-listed only when it cannot reach the published package or the release
   pipeline (a development-only dependency in a code path the toolchain never exercises), and the
-  allow list in the `check:audit` script of `package.json` names each advisory by ID so the
-  exception is reviewable; it is removed as soon as a fixed version is available.
+  allow list in [`audit-ci.json`](audit-ci.json) names each advisory by ID so the exception is
+  reviewable; it is removed as soon as a fixed version is available.
 - Every such exception is also recorded as a `not_affected` statement, with its justification and
   impact, in [`openvex.json`](openvex.json), the project's [OpenVEX](https://openvex.dev) document,
   so consumers' scanners can be told why the advisory does not apply; `npm run check:vex` runs on

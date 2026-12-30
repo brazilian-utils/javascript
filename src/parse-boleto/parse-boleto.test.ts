@@ -76,9 +76,10 @@ describe("parseBoleto", () => {
 			fc.assert(
 				fc.property(fc.gen(), fc.constantFrom("bancario", "arrecadacao"), (g, type) => {
 					const value = g(boletos, type);
-					const masked = `${value.slice(0, 5)}. ${value.slice(5, 20)}-${value.slice(20)}`;
 
-					expect(parseBoleto(masked)).toBe(value);
+					expect(
+						parseBoleto(`${value.slice(0, 5)}. ${value.slice(5, 20)}-${value.slice(20)}`),
+					).toBe(value);
 				}),
 			);
 		});

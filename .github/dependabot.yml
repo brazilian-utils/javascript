@@ -29,6 +29,11 @@ updates:
     commit-message:
       prefix: "chore(deps)"
       prefix-development: "chore(deps-dev)"
+    ignore:
+      # fast-check 5 needs Node.js 22 (it extends the global `Iterator`), and the tests run on
+      # Node.js 20 too. Remove this when the package drops Node.js 20.
+      - dependency-name: "fast-check"
+        update-types: ["version-update:semver-major"]
     groups:
       dev-dependencies:
         dependency-type: "development"
