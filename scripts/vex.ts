@@ -64,13 +64,15 @@ function readOsvScannerIgnores(): Set<string> {
 }
 
 /**
- * Reads the advisory IDs the Check workflow passes to `audit-ci --allowlist`.
+ * Reads the advisory IDs `audit-ci` ignores (the `allowlist` of audit-ci.json).
  * @returns {Set<string>} The allow-listed advisory IDs.
  */
 function readAuditCiAllowlist(): Set<string> {
-	const workflow = readFileSync(join(ROOT, ".github", "workflows", "check.yml"), "utf8");
-	const match = /--allowlist((?:\s+GHSA-[\w-]+)+)/.exec(workflow);
-	return new Set(match?.[1]?.trim().split(/\s+/) ?? []);
+	const config: unknown = JSON.parse(readFileSync(join(ROOT, "audit-ci.json"), "utf8"));
+	if (typeof config !== "object" || config === null || !("allowlist" in config)) {
+		throw new Error("audit-ci.json has no allowlist");
+	}
+	return new Set(Array.isArray(config.allowlist) ? config.allowlist.map(String) : []);
 }
 
 /**
@@ -86,7 +88,7 @@ function missingFrom(expected: Set<string>, actual: Set<string>): string[] {
 const vex = readVexAdvisories();
 const sources = {
 	"osv-scanner.toml": readOsvScannerIgnores(),
-	".github/workflows/check.yml (audit-ci --allowlist)": readAuditCiAllowlist(),
+	"audit-ci.json": readAuditCiAllowlist(),
 };
 
 let failed = false;
