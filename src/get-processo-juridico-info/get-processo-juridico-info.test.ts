@@ -269,14 +269,15 @@ describe("getProcessoJuridicoInfo", () => {
 		test("should split a valid number into fields that spell it back, whatever mask it has", () => {
 			fc.assert(
 				fc.property(fc.gen(), maskSeparators([".", "-", " "], 5, 3), (g, separators) => {
-					const value = g(processosJuridicos);
-					const masked = `${value.slice(0, 7)}${separators[0]}${value.slice(7, 9)}${separators[1]}${value.slice(9, 13)}${separators[2]}${value.slice(13, 14)}${separators[3]}${value.slice(14, 16)}${separators[4]}${value.slice(16)}`;
-					const info = getProcessoJuridicoInfo(masked);
+					const digits = g(processosJuridicos);
+					const info = getProcessoJuridicoInfo(
+						`${digits.slice(0, 7)}${separators[0]}${digits.slice(7, 9)}${separators[1]}${digits.slice(9, 13)}${separators[2]}${digits.slice(13, 14)}${separators[3]}${digits.slice(14, 16)}${separators[4]}${digits.slice(16)}`,
+					);
 
 					expect(info).not.toBeNull();
 					expect(
 						`${info?.sequentialNumber}${info?.checkDigits}${String(info?.year).padStart(4, "0")}${info?.segmentCode}${info?.tribunalCode}${info?.originUnit}`,
-					).toBe(value);
+					).toBe(digits);
 				}),
 			);
 		});
