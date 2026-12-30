@@ -64,7 +64,7 @@ A [referência de utilitários](https://brazilian-utils.com.br/pt-br/libs/javasc
 
 ## Desenvolvimento
 
-Este repositório usa o Vite+ como ferramenta local. Ele é instalado como dependência, então não é preciso instalar nada globalmente além do Node.js 24 (a versão do `.nvmrc`, que a ferramenta exige; a biblioteca em si suporta Node.js `^20.19.0 || >=22.12.0`).
+Este repositório usa o Vite+ como ferramenta local. Ele é instalado como dependência, então não é preciso instalar nada globalmente além do Node.js 26 (a versão do `.nvmrc`, que a ferramenta exige; a biblioteca em si suporta Node.js `^20.19.0 || >=22.12.0`).
 
 ```bash
 npm install

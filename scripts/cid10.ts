@@ -25,10 +25,10 @@ const CID10_ZIP_URL = "http://www2.datasus.gov.br/cid10/V2008/downloads/CID10CSV
 
 /**
  * SHA-256 of the reviewed CID-10 V2008 archive, whose files are dated October 2007. It is what
- * makes the plain HTTP download safe: any other content fails the run, including this generator's
- * step of the weekly `Update datasets` job, which then opens no pull request for the other
- * datasets either. When DATASUS publishes a revision, a maintainer reviews the new archive, puts
- * its digest here and regenerates the tables with `node ./scripts/cid10.ts`.
+ * makes the plain HTTP download safe: any other content fails this generator, and with it the
+ * weekly `Update datasets` job, which still opens the pull request of the other datasets. When
+ * DATASUS publishes a revision, a maintainer reviews the new archive, puts its digest here and
+ * regenerates the tables with `node ./scripts/cid10.ts`.
  */
 const CID10_ZIP_SHA256 = "84f23809275575f751255048064bbb244b0de33fd5987ab98df0f98e5f5d2c95";
 

@@ -31,6 +31,7 @@ export const findCodeIndex = (codes: string, code: string): number => {
 	let high = values.length;
 
 	while (low < high) {
+		// Stryker disable next-line BitwiseOperator: the sum of two indexes of a table never reaches 2^31, so the signed and the unsigned shift give the same middle.
 		const middle = (low + high) >>> 1;
 
 		if (values[middle] < value) low = middle + 1;

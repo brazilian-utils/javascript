@@ -65,7 +65,7 @@ The [utilities reference](https://brazilian-utils.com.br/libs/javascript/) lists
 ## Development
 
 This repository uses Vite+ as the local toolchain; it is installed as a dependency, so nothing has
-to be installed globally beyond Node.js 24 (the version in `.nvmrc`, which the toolchain needs; the
+to be installed globally beyond Node.js 26 (the version in `.nvmrc`, which the toolchain needs; the
 library itself supports Node.js `^20.19.0 || >=22.12.0`).
 
 ```bash
