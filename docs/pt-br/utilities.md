@@ -3774,6 +3774,7 @@ import { capitalize } from '@brazilian-utils/brazilian-utils';
 capitalize('jose da silva'); // Jose da Silva
 capitalize('JOSÉ DA SILVA'); // José da Silva
 capitalize('empresa ltda'); // Empresa LTDA
+capitalize('empresa ltda.'); // Empresa LTDA.
 capitalize('banco do brasil s.a.'); // Banco do Brasil S.A.
 capitalize('casa de carnes s/a'); // Casa de Carnes S/A ("S/A" é reconhecido com a barra no meio)
 capitalize('mogi-guaçu'); // Mogi-Guaçu ("-" inicia uma nova palavra)
