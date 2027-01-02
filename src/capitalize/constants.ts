@@ -68,7 +68,8 @@ export const PREPOSITIONS = [
  * designation of `TRAILING_DESIGNATIONS` is upper case before. "SA" without punctuation is
  * deliberately absent: it is indistinguishable from the surname "Sá" typed without its accent,
  * which would turn "Jose de Sa" into "Jose de SA". "S.A" without the final dot is kept, since
- * the inner dot rules out the surname.
+ * the inner dot rules out the surname. "LTDA." is the same abbreviation as "LTDA", written with
+ * its final dot.
  *
  * @see Official: https://www.planalto.gov.br/ccivil_03/leis/l6404consol.htm
  * Lei nº 6.404/1976, art. 3º: the sociedade anônima is designated by "companhia" or "sociedade
@@ -96,6 +97,7 @@ export const COMPANY_DESIGNATIONS = [
 	"EIRELI",
 	"EPP",
 	"LTDA",
+	"LTDA.",
 	"ME",
 	"MEI",
 	"S.A",

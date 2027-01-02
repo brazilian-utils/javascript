@@ -265,7 +265,7 @@ const capitalizeWord = (word: string): string => {
  *   possessive and stays in lower case, so `"bob's"` becomes `"Bob's"`, not `"Bob'S"`.
  * - Words listed in `upperCaseWords` are converted to upper case wherever they appear. The
  *   default list is the company designations and document abbreviations that are written in upper
- *   case in Brazilian usage (`LTDA`, `S.A.`, `S/A`, `S.S.`, `S/S`, `ME`, `EPP`, `MEI`, `EIRELI`,
+ *   case in Brazilian usage (`LTDA`, `LTDA.`, `S.A.`, `S/A`, `S.S.`, `S/S`, `ME`, `EPP`, `MEI`, `EIRELI`,
  *   `CIA`, `SCP`, `CNPJ`, `CPF`, `RG`, `CEP`, `UF`) plus the roman numerals that appear in names
  *   and addresses (`II` through `XXXIX`, the numerals written with `I`, `V` and `X` alone, except
  *   `VI`, so `"joão paulo ii"` becomes `"João Paulo II"`, `"rua xv de novembro"` becomes `"Rua XV
@@ -318,6 +318,7 @@ const capitalizeWord = (word: string): string => {
  * ```typescript
  * capitalize("JOSÉ DA SILVA"); // "José da Silva"
  * capitalize("empresa ltda"); // "Empresa LTDA"
+ * capitalize("empresa ltda."); // "Empresa LTDA."
  * capitalize("banco do brasil s.a."); // "Banco do Brasil S.A."
  * capitalize("santa bárbara d'oeste"); // "Santa Bárbara d'Oeste"
  * capitalize("bob's"); // "Bob's"

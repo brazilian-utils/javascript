@@ -59,6 +59,15 @@ describe("capitalize", () => {
 			expect(capitalize("empresa sa")).toBe("Empresa Sa");
 		});
 
+		test("when the company designation LTDA is written with the final dot of an abbreviation", () => {
+			expect(capitalize("empresa ltda.")).toBe("Empresa LTDA.");
+			expect(capitalize("EMPRESA LTDA.")).toBe("Empresa LTDA.");
+			expect(capitalize("empresa ltda. filial")).toBe("Empresa LTDA. Filial");
+			expect(capitalize("fulano me ltda.")).toBe("Fulano ME LTDA.");
+			expect(capitalize("fulano ltda.-me")).toBe("Fulano LTDA.-ME");
+			expect(capitalize("empresa ltda.", { upperCaseWords: [] })).toBe("Empresa Ltda.");
+		});
+
 		test("when the value does contain short words", () => {
 			expect(capitalize("a")).toBe("A");
 			expect(capitalize("A B C")).toBe("A B C");
